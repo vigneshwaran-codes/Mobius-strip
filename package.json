@@ -1,0 +1,51 @@
+{
+  "name": "mobius-strip",
+  "version": "1.0.0",
+  "private": false,
+  "description": "Interactive 3D WebGL Möbius strip hologram built with Next.js 15, Three.js, and custom GLSL shaders.",
+  "license": "Apache-2.0",
+  "author": "Vigneshwaran K <https://github.com/vigneshwaran-codes>",
+  "homepage": "https://github.com/vigneshwaran-codes/Mobius-strip",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vigneshwaran-codes/Mobius-strip.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@radix-ui/react-icons": "1.3.2",
+    "date-fns": "4.1.0",
+    "framer-motion": "11.18.2",
+    "lucide-react": "0.577.0",
+    "next": "^15.5.29",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tailwind-merge": "2.6.1",
+    "three": "0.169.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.11",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@types/three": "^0.169.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.0.1",
+    "tailwindcss": "4.3.1",
+    "typescript": "5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

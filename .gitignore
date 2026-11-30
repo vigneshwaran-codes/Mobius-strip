@@ -1,0 +1,36 @@
+# Dependencies
+node_modules
+
+# Next.js build & caches
+.next
+.next-verify*
+.next-e2e*
+out
+build
+dist
+
+# Environment & secrets
+.env*
+!.env.example
+
+# TypeScript & logs
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Test & coverage artifacts
+coverage
+playwright-report
+test-results
+playwright/.cache
+
+# Local OS & editor files
+*.local
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
