@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Barlow_Condensed, Saira_Condensed, Share_Tech_Mono } from 'next/font/google'
+import { Barlow_Condensed, Saira_Condensed, Syne_Mono } from 'next/font/google'
 import React from 'react'
 
 import './globals.css'
@@ -19,10 +19,10 @@ const barlowCondensed = Barlow_Condensed({
   display: 'swap',
 })
 
-const shareTechMono = Share_Tech_Mono({
+const syneMono = Syne_Mono({
   subsets: ['latin'],
   weight: '400',
-  variable: '--font-share-tech-mono',
+  variable: '--font-syne-mono',
   display: 'swap',
 })
 
@@ -84,6 +84,7 @@ export const viewport: Viewport = {
   colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
 }
 
 const jsonLd = {
@@ -112,7 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${sairaCondensed.variable} ${barlowCondensed.variable} ${shareTechMono.variable} dark`}
+      className={`${sairaCondensed.variable} ${barlowCondensed.variable} ${syneMono.variable} dark`}
     >
       <body className="bg-void text-ice antialiased">
         <script

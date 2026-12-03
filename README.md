@@ -28,7 +28,7 @@ An interactive, mathematically grounded **3D Möbius strip** built with **Next.j
 
 - **Framework:** Next.js 15 (`App Router`, TypeScript, SEO metadata, dynamic Open Graph / Twitter cards, `robots.txt`, `sitemap.xml`, security headers)
 - **3D & Shaders:** Three.js (`MeshPhysicalMaterial`, `PMREMGenerator` studio dome, `OrbitControls`, `EffectComposer`, `UnrealBloomPass`, `OutputPass`, custom `onBeforeCompile` & `ShaderMaterial` GLSL, GPU spark & shockwave VFX)
-- **Styling & Icons:** Tailwind CSS v4, `lucide-react`, Google Fonts (`Saira Condensed`, `Barlow Condensed`, `Share Tech Mono`)
+- **Styling & Icons:** Tailwind CSS v4, `lucide-react`, Google Fonts (`Saira Condensed`, `Barlow Condensed`, `Syne Mono`)
 - **Testing & Quality:** Vitest + React Testing Library (`@vitest/coverage-v8`), Playwright E2E across Desktop, Tablet, and Mobile viewports
 
 ---

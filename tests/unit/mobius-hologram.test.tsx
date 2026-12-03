@@ -122,6 +122,9 @@ describe('MobiusHologram interactive HUD & controls', () => {
     expect(lastSceneProps.current.showProjection).toBe(true)
     expect(lastSceneProps.current.showGlass).toBe(true)
     expect(lastSceneProps.current.bloom).toBe(0.18)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close panel' }))
+    expect(screen.queryByLabelText('More strip controls')).not.toBeInTheDocument()
   })
 
   it('updates live cut stages 1 -> 2 -> 3 and restores back to intact strip', () => {

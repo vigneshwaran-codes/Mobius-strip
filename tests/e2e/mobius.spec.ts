@@ -85,10 +85,14 @@ test.describe('Möbius Strip 3D Hologram E2E', () => {
     await mobius.introBtn.click()
     await expect(mobius.heroViewBtn).toBeVisible()
 
-    // 3. Progressive-disclosure Options panel
+    // 3. Progressive-disclosure Options panel (always visible & labeled on mobile/tablet/desktop)
+    await expect(mobius.optionsBtn).toContainText('Options')
+    await expect(mobius.optionsBtn).toBeInViewport()
+    await expect(mobius.introBtn).toContainText('Intro')
     await expect(mobius.optionsPanel).not.toBeVisible()
     await mobius.optionsBtn.click()
     await expect(mobius.optionsPanel).toBeVisible()
+    await expect(mobius.optionsPanel).toBeInViewport()
     await page.getByRole('button', { name: 'Projection' }).click()
     await page.getByTitle('Reset parameters').click()
     await mobius.optionsBtn.click()

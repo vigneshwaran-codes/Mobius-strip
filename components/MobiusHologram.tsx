@@ -170,23 +170,23 @@ export default function MobiusHologram(props: Props) {
       {merged.showHud && (
         <>
           {/* Subtle corner stage registration guides framing the 3D hologram projection */}
-          <div className="pointer-events-none absolute inset-4 z-0 sm:inset-8" aria-hidden="true">
-            <span className="absolute left-0 top-0 h-4 w-4 border-l border-t border-holo/25" />
-            <span className="absolute right-0 top-0 h-4 w-4 border-r border-t border-holo/25" />
-            <span className="absolute bottom-0 left-0 h-4 w-4 border-b border-l border-holo/25" />
-            <span className="absolute bottom-0 right-0 h-4 w-4 border-b border-r border-holo/25" />
+          <div className="pointer-events-none absolute inset-3 z-0 sm:inset-6 lg:inset-8" aria-hidden="true">
+            <span className="absolute left-0 top-0 h-3.5 w-3.5 border-l border-t border-holo/25 sm:h-4 sm:w-4" />
+            <span className="absolute right-0 top-0 h-3.5 w-3.5 border-r border-t border-holo/25 sm:h-4 sm:w-4" />
+            <span className="absolute bottom-0 left-0 h-3.5 w-3.5 border-b border-l border-holo/25 sm:h-4 sm:w-4" />
+            <span className="absolute bottom-0 right-0 h-3.5 w-3.5 border-b border-r border-holo/25 sm:h-4 sm:w-4" />
           </div>
 
-          {/* Stepped holographic topology HUD matching reference typeface & alignment */}
-          <header className="pointer-events-none absolute left-4 top-4 z-10 flex max-w-[calc(100vw-2rem)] flex-col gap-2 sm:left-8 sm:top-8 sm:max-w-xl">
-            {/* Row 1: MÖBIUS TOPOLOGY + stepped INVARIANTS */}
-            <div className="flex flex-wrap items-start gap-4 sm:gap-8">
-              <div className="flex flex-col gap-2">
+          {/* Stepped holographic topology HUD — responsive across mobile, tablet & desktop */}
+          <header className="pointer-events-none absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] z-10 flex flex-col gap-1.5 sm:inset-x-auto sm:left-6 sm:top-6 sm:max-w-lg sm:gap-2 lg:left-8 lg:top-8 lg:max-w-xl">
+            {/* Row 1: MÖBIUS TOPOLOGY + INVARIANTS (always visible including mobile) */}
+            <div className="flex flex-wrap items-start justify-between gap-2 sm:justify-start sm:gap-6 lg:gap-8">
+              <div className="flex flex-col gap-1 sm:gap-1.5">
                 <p className="holo-title-top">Möbius Topology</p>
                 <p className="holo-subtitle">Non-Orientable Surface · Euler χ = 0</p>
               </div>
 
-              <div className="hidden flex-col gap-2 pt-2 sm:flex sm:pl-4">
+              <div className="flex flex-col gap-1 sm:gap-1.5 sm:pl-2 sm:pt-1 lg:pl-4">
                 <span className="holo-date-label">Invariants</span>
                 <BracketDateRow
                   parts={cutStage === 3 ? ['360°', '2× ½', '4π'] : ['180°', '1 SIDE', '1 EDGE']}
@@ -195,11 +195,11 @@ export default function MobiusHologram(props: Props) {
             </div>
 
             {/* Row 2: Luminous condensed display banner with calibration ticks */}
-            <div className="relative flex items-center gap-2 pt-1 sm:gap-4 sm:pt-2">
+            <div className="relative flex items-center gap-2 pt-0.5 sm:gap-3 sm:pt-1.5 lg:gap-4">
               <div className="hidden items-center gap-2 sm:flex" aria-hidden="true">
                 <span className="h-5 w-1 rounded-md bg-white/35" />
                 <span className="hud-value text-holo-dim">v=0</span>
-                <span className="h-px w-6 bg-white/30" />
+                <span className="h-px w-5 bg-white/30 lg:w-6" />
               </div>
 
               <h1 className="holo-model-banner">{headlineText}</h1>
@@ -207,17 +207,21 @@ export default function MobiusHologram(props: Props) {
               <span className="hidden h-px w-8 bg-white/25 md:inline-block" aria-hidden="true" />
             </div>
 
-            {/* Subtle schematic connector trace + Row 3: CUT SEAM */}
-            <div className="flex flex-col gap-2 sm:pl-4">
+            {/* Row 3: CUT SEAM telemetry (shown on tablet/desktop and on mobile while cutting) */}
+            <div
+              className={`flex-col gap-1.5 sm:flex sm:pl-2 lg:pl-4 ${
+                cutMode !== 'idle' || cutStage > 0 ? 'flex' : 'hidden'
+              }`}
+            >
               <div className="hidden items-center gap-4 sm:flex" aria-hidden="true">
-                <span className="h-px w-24 bg-white/15" />
+                <span className="h-px w-20 bg-white/15 lg:w-24" />
                 <span className="h-3 w-px bg-white/25" />
-                <span className="h-px w-20 bg-white/15" />
+                <span className="h-px w-16 bg-white/15 lg:w-20" />
               </div>
 
-              <div className="hidden flex-col gap-2 sm:flex">
+              <div className="flex flex-col gap-1 sm:gap-1.5">
                 <span className="holo-date-label">Center Cut Seam · v = 0</span>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                   <BracketDateRow
                     parts={[
                       cutMode === 'knife'
@@ -231,23 +235,23 @@ export default function MobiusHologram(props: Props) {
                       '4π',
                     ]}
                   />
-                  <span className="h-px w-4 bg-white/25" aria-hidden="true" />
-                  <span className="rounded-md border border-white/25 bg-white/[0.04] px-2 py-1 hud-value text-holo-soft">
+                  <span className="hidden h-px w-4 bg-white/25 sm:inline-block" aria-hidden="true" />
+                  <span className="hidden rounded-md border border-white/25 bg-white/[0.04] px-2 py-0.5 hud-value text-holo-soft sm:inline-block">
                     Three.js VFX
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Row 4: SURFACE SPAN readout + live interactive story caption */}
-            <div className="flex flex-col gap-2 pt-1">
-              <div className="flex items-center gap-2 sm:gap-4">
-                <span className="h-6 w-1 bg-white/80 shadow-[0_0_8px_rgba(223,248,255,0.45)]" aria-hidden="true" />
+            {/* Row 4: LOOP SPAN readout + live interactive story caption */}
+            <div className="flex flex-col gap-1 pt-0.5 sm:gap-1.5 sm:pt-1">
+              <div className="flex items-center gap-2 sm:gap-3 lg:gap-4">
+                <span className="h-5 w-1 bg-white/80 shadow-[0_0_8px_rgba(223,248,255,0.45)] sm:h-6" aria-hidden="true" />
                 <div className="flex flex-col">
                   <span className="holo-micro-stack">Loop</span>
                   <span className="holo-micro-stack">Span</span>
                 </div>
-                <div className="flex items-baseline gap-2 pl-2">
+                <div className="flex items-baseline gap-1.5 pl-1 sm:gap-2 sm:pl-2">
                   <span className="holo-percent-value">
                     {cutStage === 3 ? '200.0' : cutPct > 0 ? `${100 + cutPct}.0` : '100.0'}
                   </span>
@@ -255,9 +259,9 @@ export default function MobiusHologram(props: Props) {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-start gap-2 sm:items-center">
                 <span
-                  className={`h-2 w-2 rounded-md ${
+                  className={`mt-1 h-2 w-2 shrink-0 rounded-full sm:mt-0 ${
                     cutMode === 'knife' || cutMode === 'auto'
                       ? 'bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.9)]'
                       : rotating
@@ -265,33 +269,44 @@ export default function MobiusHologram(props: Props) {
                         : 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.75)]'
                   }`}
                 />
-                <p className="hud-eyebrow text-holo-soft">{storyCaption}</p>
+                <p className="hud-eyebrow max-w-[calc(100vw-2.75rem)] text-holo-soft sm:max-w-md lg:max-w-lg">
+                  {storyCaption}
+                </p>
               </div>
             </div>
           </header>
 
-          {/* Subtle top-right directional stage cue: Mat -> Manifold projection */}
-          <div className="pointer-events-none absolute right-4 top-4 z-10 hidden items-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-3 py-1.5 backdrop-blur-xl sm:right-8 sm:top-8 lg:flex">
+          {/* Subtle top-right directional stage cue on tablet/desktop */}
+          <div className="pointer-events-none absolute right-6 top-6 z-10 hidden items-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-3 py-1.5 backdrop-blur-xl md:flex lg:right-8 lg:top-8">
             <ArrowUpIcon className={`h-3.5 w-3.5 ${showProjection ? 'text-holo' : 'text-holo-dim'}`} />
             <span className="hud-eyebrow text-holo-soft">
               {showProjection ? 'Mat → Strip Projection' : 'Projection Off'}
             </span>
           </div>
 
-          {/* Progressive-disclosure controls popover (hidden until toggled; mobile/tablet safe height) */}
+          {/* Mobile/tablet tap-outside backdrop for Options drawer */}
+          {menuOpen && (
+            <div
+              className="fixed inset-0 z-20 bg-black/55 backdrop-blur-[2px] lg:hidden"
+              aria-hidden="true"
+              onClick={() => setMenuOpen(false)}
+            />
+          )}
+
+          {/* Progressive-disclosure controls popover / bottom sheet on mobile & tablet */}
           {menuOpen && (
             <aside
               id="mobius-options-panel"
               aria-label="More strip controls"
-              className="absolute bottom-28 left-4 right-4 z-20 flex max-h-[52vh] flex-col gap-4 overflow-y-auto rounded-md border border-white/15 bg-gradient-to-b from-holo/[0.12] via-panel/85 to-black/80 p-4 shadow-[inset_0_1px_0_rgba(215,248,255,0.22),0_24px_48px_rgba(0,0,0,0.8)] backdrop-blur-2xl sm:bottom-24 sm:left-auto sm:right-8 sm:w-72"
+              className="fixed inset-x-3 bottom-[max(7.25rem,calc(env(safe-area-inset-bottom)+6.5rem))] z-30 flex max-h-[54dvh] flex-col gap-3.5 overflow-y-auto overscroll-contain rounded-xl border border-white/20 bg-gradient-to-b from-holo/[0.14] via-panel/95 to-black/90 p-4 shadow-[inset_0_1px_0_rgba(215,248,255,0.24),0_24px_48px_rgba(0,0,0,0.85)] backdrop-blur-2xl sm:inset-x-auto sm:bottom-32 sm:right-6 sm:w-80 sm:max-h-[60dvh] lg:bottom-24 lg:right-8 lg:w-72"
             >
-              <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                <span className="hud-caption font-display text-ice">Geometry & Motion</span>
-                <div className="flex items-center gap-2">
+              <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <span className="hud-caption font-semibold text-ice">Options &amp; Layers</span>
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setDirection((d) => (d === 'forward' ? 'reverse' : 'forward'))}
-                    className="flex items-center gap-2 rounded-md border border-white/15 bg-white/[0.04] px-2 py-1 text-holo-soft transition-colors hover:text-ice"
+                    className="flex min-h-8 items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.04] px-2.5 py-1 text-holo-soft transition-colors hover:text-ice"
                     title="Reverse particle flow"
                   >
                     <RefreshCwIcon className="h-3.5 w-3.5" />
@@ -301,9 +316,18 @@ export default function MobiusHologram(props: Props) {
                     type="button"
                     onClick={resetStrip}
                     title="Reset parameters"
-                    className="rounded-md border border-white/15 bg-white/[0.04] p-1.5 text-holo-soft transition-colors hover:text-ice"
+                    className="flex min-h-8 min-w-8 items-center justify-center rounded-md border border-white/15 bg-white/[0.04] p-1.5 text-holo-soft transition-colors hover:text-ice"
                   >
                     <RotateCcwIcon className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen(false)}
+                    aria-label="Close panel"
+                    title="Close menu"
+                    className="flex min-h-8 min-w-8 items-center justify-center rounded-md border border-white/15 bg-white/[0.04] p-1.5 text-holo-soft transition-colors hover:text-ice lg:hidden"
+                  >
+                    <XIcon className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
@@ -319,7 +343,7 @@ export default function MobiusHologram(props: Props) {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-2 border-t border-white/10 pt-2">
+              <div className="flex flex-col gap-2.5 border-t border-white/10 pt-2.5">
                 <SliderRow
                   label="Hover Wave"
                   valueText={`${hoverSplit.toFixed(2)}×`}
@@ -378,81 +402,104 @@ export default function MobiusHologram(props: Props) {
             </aside>
           )}
 
-          {/* Minimalist responsive bottom action dock (mobile / tablet / desktop) */}
+          {/* Responsive 2-tier mobile/tablet dock -> 1-tier desktop dock with always-visible Options menu */}
           <nav
             aria-label="Möbius scene controls"
-            className="absolute inset-x-2 bottom-3 z-10 flex flex-col items-center gap-2 sm:inset-x-4 sm:bottom-8"
+            className="fixed inset-x-2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex flex-col items-center gap-1.5 sm:inset-x-6 lg:bottom-7"
           >
-            <div className="flex max-w-full flex-wrap items-center justify-center gap-2 rounded-md border border-white/15 bg-gradient-to-b from-holo/[0.1] via-white/[0.04] to-black/70 p-2 shadow-[inset_0_1px_0_rgba(215,248,255,0.22),0_16px_40px_rgba(0,0,0,0.75)] backdrop-blur-2xl">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleCutAction}
-                  disabled={cutMode === 'auto'}
-                  className={`flex items-center gap-2 rounded-md border px-3 py-2 font-display transition-all sm:py-1.5 ${
-                    cutMode === 'cut'
-                      ? 'border-alert/60 bg-alert/20 text-ice'
-                      : cutMode === 'knife' || cutMode === 'auto'
-                        ? 'border-amber-400/60 bg-amber-400/20 text-amber-200 hover:bg-amber-400/30'
-                        : 'border-holo/45 bg-holo/15 text-ice hover:bg-holo/25'
-                  }`}
-                >
-                  <ScissorsIcon className={`h-4 w-4 ${cutMode === 'knife' || cutMode === 'auto' ? 'text-amber-300' : 'text-holo'}`} />
-                  <span className="hud-caption font-semibold">
-                    {cutMode === 'idle'
-                      ? 'Cut Strip'
-                      : cutMode === 'knife'
-                        ? 'Auto Cut'
-                        : cutMode === 'auto'
-                          ? `Cutting ${cutPct}%`
-                          : 'Restore'}
-                  </span>
-                </button>
-
-                {(cutMode === 'knife' || cutMode === 'auto') && (
+            <div className="flex w-full max-w-[27rem] flex-col gap-1.5 rounded-xl border border-white/15 bg-gradient-to-b from-holo/[0.1] via-white/[0.04] to-black/80 p-1.5 shadow-[inset_0_1px_0_rgba(215,248,255,0.22),0_16px_40px_rgba(0,0,0,0.75)] backdrop-blur-2xl sm:max-w-xl sm:p-2 lg:w-auto lg:max-w-none lg:flex-row lg:items-center lg:gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-1 sm:justify-center sm:gap-2">
+                <div className="flex items-center gap-1 sm:gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setCutMode('idle')}
-                    title="Exit knife tool"
-                    className="rounded-md border border-white/15 bg-white/[0.04] p-2 text-holo-soft transition-colors hover:text-ice sm:p-1.5"
-                    aria-label="Cancel cut mode"
+                    onClick={handleCutAction}
+                    disabled={cutMode === 'auto'}
+                    className={`flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 py-2 transition-all sm:min-h-9 sm:gap-2 sm:px-3 sm:py-1.5 ${
+                      cutMode === 'cut'
+                        ? 'border-alert/60 bg-alert/20 text-ice'
+                        : cutMode === 'knife' || cutMode === 'auto'
+                          ? 'border-amber-400/60 bg-amber-400/20 text-amber-200 hover:bg-amber-400/30'
+                          : 'border-holo/45 bg-holo/15 text-ice hover:bg-holo/25'
+                    }`}
                   >
-                    <XIcon className="h-4 w-4" />
+                    <ScissorsIcon className={`h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4 ${cutMode === 'knife' || cutMode === 'auto' ? 'text-amber-300' : 'text-holo'}`} />
+                    <span className="hud-caption whitespace-nowrap font-semibold">
+                      {cutMode === 'idle'
+                        ? 'Cut Strip'
+                        : cutMode === 'knife'
+                          ? 'Auto Cut'
+                          : cutMode === 'auto'
+                            ? `Cutting ${cutPct}%`
+                            : 'Restore'}
+                    </span>
                   </button>
-                )}
+
+                  {(cutMode === 'knife' || cutMode === 'auto') && (
+                    <button
+                      type="button"
+                      onClick={() => setCutMode('idle')}
+                      title="Exit knife tool"
+                      className="flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-white/15 bg-white/[0.04] p-2 text-holo-soft transition-colors hover:text-ice sm:min-h-9 sm:min-w-9 sm:p-1.5"
+                      aria-label="Cancel cut mode"
+                    >
+                      <XIcon className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setRotating((r) => !r)}
+                  className={`flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 py-2 transition-colors sm:min-h-9 sm:gap-2 sm:px-3 sm:py-1.5 ${
+                    rotating
+                      ? 'border-holo/40 bg-holo/15 text-ice'
+                      : 'border-amber-400/45 bg-amber-400/15 text-amber-200 hover:text-ice'
+                  }`}
+                  aria-label={rotating ? 'Pause 3D motion render' : 'Play 3D motion render'}
+                >
+                  {rotating ? <PauseIcon className="h-3.5 w-3.5 shrink-0 text-holo sm:h-4 sm:w-4" /> : <PlayIcon className="h-3.5 w-3.5 shrink-0 text-amber-300 sm:h-4 sm:w-4" />}
+                  <span className="hud-caption whitespace-nowrap font-semibold">{rotating ? 'Pause' : 'Play'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={replayIntro}
+                  title="Replay 3D entrance motion render"
+                  className="flex min-h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-2 py-2 text-holo-soft transition-colors hover:border-holo/40 hover:text-ice sm:min-h-9 sm:gap-2 sm:px-2.5 sm:py-1.5"
+                >
+                  <SparklesIcon className="h-3.5 w-3.5 shrink-0 text-holo sm:h-4 sm:w-4" />
+                  <span className="hud-caption whitespace-nowrap font-semibold">Intro</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen((o) => !o)}
+                  aria-label="Options"
+                  aria-expanded={menuOpen}
+                  aria-controls="mobius-options-panel"
+                  className={`flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 py-2 transition-colors sm:min-h-9 sm:gap-2 sm:px-3 sm:py-1.5 ${
+                    menuOpen
+                      ? 'border-holo/60 bg-holo/25 text-ice shadow-[0_0_16px_rgba(79,214,255,0.22)]'
+                      : 'border-holo/30 bg-holo/[0.08] text-ice hover:border-holo/50 hover:bg-holo/15'
+                  }`}
+                >
+                  <SlidersHorizontalIcon className="h-3.5 w-3.5 shrink-0 text-holo sm:h-4 sm:w-4" />
+                  <span className="hud-caption whitespace-nowrap font-semibold">Options</span>
+                  {menuOpen ? <ChevronDownIcon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" /> : <ChevronUpIcon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />}
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setRotating((r) => !r)}
-                className={`flex items-center gap-2 rounded-md border px-3 py-2 transition-colors sm:py-1.5 ${
-                  rotating
-                    ? 'border-holo/40 bg-holo/15 text-ice'
-                    : 'border-amber-400/45 bg-amber-400/15 text-amber-200 hover:text-ice'
-                }`}
-                aria-label={rotating ? 'Pause 3D motion render' : 'Play 3D motion render'}
+              <div
+                className="grid grid-cols-4 gap-1 border-t border-white/10 pt-1.5 lg:flex lg:items-center lg:gap-1.5 lg:border-l lg:border-t-0 lg:pl-2 lg:pt-0"
+                role="group"
+                aria-label="Change view"
               >
-                {rotating ? <PauseIcon className="h-4 w-4 text-holo" /> : <PlayIcon className="h-4 w-4 text-amber-300" />}
-                <span className="hud-caption font-semibold">{rotating ? 'Pause' : 'Play'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={replayIntro}
-                title="Replay 3D entrance motion render"
-                className="flex items-center gap-2 rounded-md border border-white/15 bg-white/[0.04] px-2.5 py-2 text-holo-soft transition-colors hover:border-holo/40 hover:text-ice sm:py-1.5"
-              >
-                <SparklesIcon className="h-4 w-4 text-holo" />
-                <span className="hud-caption hidden font-semibold sm:inline">Intro</span>
-              </button>
-
-              <div className="flex items-center gap-2 sm:border-l sm:border-white/15 sm:pl-2" role="group" aria-label="Change view">
                 {VIEWS.map((v) => (
                   <button
                     key={v.id}
                     type="button"
                     onClick={() => goTo(v.id)}
-                    className={`rounded-md px-2.5 py-2 transition-colors sm:py-1.5 ${
+                    className={`min-h-9 rounded-lg px-2 py-1.5 text-center transition-colors sm:px-2.5 ${
                       view === v.id
                         ? 'bg-holo/25 text-ice shadow-[inset_0_1px_0_rgba(210,248,255,0.25)]'
                         : 'text-holo-soft hover:bg-white/[0.06] hover:text-ice'
@@ -462,26 +509,9 @@ export default function MobiusHologram(props: Props) {
                   </button>
                 ))}
               </div>
-
-              <button
-                type="button"
-                onClick={() => setMenuOpen((o) => !o)}
-                aria-label="Options"
-                aria-expanded={menuOpen}
-                aria-controls="mobius-options-panel"
-                className={`flex items-center gap-2 rounded-md border px-2.5 py-2 transition-colors sm:px-3 sm:py-1.5 ${
-                  menuOpen
-                    ? 'border-holo/50 bg-holo/20 text-ice'
-                    : 'border-white/15 bg-white/[0.04] text-holo-soft hover:text-ice'
-                }`}
-              >
-                <SlidersHorizontalIcon className="h-4 w-4 text-holo" />
-                <span className="hud-caption hidden font-semibold md:inline">Options</span>
-                {menuOpen ? <ChevronDownIcon className="h-4 w-4" /> : <ChevronUpIcon className="h-4 w-4" />}
-              </button>
             </div>
 
-            <p className="pointer-events-none hidden hud-eyebrow text-holo-dim md:block">
+            <p className="pointer-events-none hidden hud-eyebrow text-holo-dim sm:block">
               {cutMode === 'knife'
                 ? 'Trace dashed center draft line to slice · Drag with button to orbit · Click Auto Cut for guided cut'
                 : 'Hover to flex cells · Click for soliton pulse · Drag to rotate strip'}
@@ -542,14 +572,14 @@ const VIEWS: { id: ViewName; label: string }[] = [
 
 function BracketDateRow({ parts }: { parts: [string, string, string] }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1.5 sm:gap-2">
       {parts.map((part, idx) => (
         <React.Fragment key={idx}>
-          <span className="relative rounded-md border border-white/25 bg-white/[0.03] px-3 py-1 backdrop-blur-sm">
+          <span className="relative rounded-md border border-white/25 bg-white/[0.03] px-2 py-0.5 backdrop-blur-sm sm:px-3 sm:py-1">
             <span className="holo-date-num">{part}</span>
           </span>
           {idx < parts.length - 1 && (
-            <span className="flex flex-col gap-2" aria-hidden="true">
+            <span className="flex flex-col gap-1 sm:gap-2" aria-hidden="true">
               <span className="h-0.5 w-0.5 bg-white/50" />
               <span className="h-0.5 w-0.5 bg-white/50" />
             </span>
@@ -575,7 +605,7 @@ function LayerToggle({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-md border px-2 py-1.5 transition-colors ${fullWidth ? 'col-span-2' : ''} ${
+      className={`min-h-9 touch-manipulation rounded-lg border px-2 py-1.5 transition-colors ${fullWidth ? 'col-span-2' : ''} ${
         active
           ? 'border-holo/50 bg-holo/20 text-ice shadow-[inset_0_1px_0_rgba(200,245,255,0.22)]'
           : 'border-white/10 bg-white/[0.03] text-holo-dim hover:text-holo-soft'
@@ -604,7 +634,7 @@ function SliderRow({
   onChange: (v: number) => void
 }) {
   return (
-    <label className="flex flex-col gap-2">
+    <label className="flex flex-col gap-1 py-0.5 touch-manipulation">
       <div className="flex items-center justify-between">
         <span className="hud-caption text-holo-soft">{label}</span>
         <span className="hud-value text-holo">{valueText}</span>
@@ -616,7 +646,7 @@ function SliderRow({
         step={step}
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value))}
-        className="h-1 w-full cursor-pointer appearance-none rounded-md bg-holo/20 accent-holo"
+        className="h-2 w-full cursor-pointer appearance-none rounded-md bg-holo/20 accent-holo sm:h-1.5"
       />
     </label>
   )

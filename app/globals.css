@@ -10,9 +10,9 @@
   --color-mint: #4af6a8;
   --color-alert: #ff5a36;
   --color-readout: #3fe0c5;
-  --font-display: var(--font-saira-condensed), var(--font-barlow-condensed), ui-sans-serif, system-ui, sans-serif;
-  --font-hud: var(--font-barlow-condensed), ui-sans-serif, system-ui, sans-serif;
-  --font-data: var(--font-share-tech-mono), ui-monospace, monospace;
+  --font-display: var(--font-saira-condensed), var(--font-syne-mono), ui-sans-serif, system-ui, sans-serif;
+  --font-hud: var(--font-syne-mono), var(--font-barlow-condensed), ui-monospace, monospace;
+  --font-data: var(--font-syne-mono), ui-monospace, monospace;
 }
 
 @layer base {
@@ -21,8 +21,10 @@
     height: 100%;
     margin: 0;
     background: var(--color-void);
+    font-family: var(--font-hud);
     font-size: 15px;
     line-height: 1.35;
+    overscroll-behavior: none;
   }
 
   h1 {
@@ -32,12 +34,13 @@
   }
 }
 
+/* Mobile-first responsive HUD typeface scale (Syne Mono + Saira Condensed) */
 .holo-title-top {
   font-family: var(--font-hud);
-  font-size: clamp(0.86rem, 1.35vw, 1.15rem);
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: 0.13em;
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #edf7ff;
   text-shadow: 0 0 12px rgba(175, 228, 255, 0.32);
@@ -45,40 +48,40 @@
 
 .holo-subtitle {
   font-family: var(--font-hud);
-  font-size: clamp(0.68rem, 0.95vw, 0.82rem);
+  font-size: 0.64rem;
   font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: 0.14em;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #93b3c8;
 }
 
 .holo-date-label {
   font-family: var(--font-hud);
-  font-size: 0.68rem;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.16em;
+  font-size: 0.62rem;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #a8c7da;
 }
 
 .holo-date-num {
-  font-family: var(--font-hud);
-  font-size: 0.85rem;
+  font-family: var(--font-data);
+  font-size: 0.72rem;
   font-weight: 400;
   line-height: 1;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
   color: #cde8f6;
 }
 
 .holo-model-banner {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 4.1vw, 3.35rem);
+  font-size: clamp(1.42rem, 6.2vw, 1.95rem);
   font-weight: 300;
-  line-height: 0.92;
-  letter-spacing: 0.16em;
+  line-height: 0.94;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #4af6a8;
   text-shadow:
@@ -88,10 +91,10 @@
 
 .holo-percent-value {
   font-family: var(--font-display);
-  font-size: clamp(1.8rem, 3.4vw, 2.75rem);
+  font-size: clamp(1.48rem, 5.4vw, 1.85rem);
   font-weight: 300;
-  line-height: 0.9;
-  letter-spacing: 0.08em;
+  line-height: 0.92;
+  letter-spacing: 0.07em;
   font-variant-numeric: tabular-nums;
   color: #4af6a8;
   text-shadow:
@@ -100,8 +103,8 @@
 }
 
 .holo-percent-unit {
-  font-family: var(--font-display);
-  font-size: clamp(0.95rem, 1.55vw, 1.25rem);
+  font-family: var(--font-data);
+  font-size: 0.85rem;
   font-weight: 400;
   line-height: 1;
   color: #bcefdc;
@@ -109,36 +112,149 @@
 
 .holo-micro-stack {
   font-family: var(--font-hud);
-  font-size: 0.64rem;
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: 0.16em;
+  font-size: 0.58rem;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #cde5f4;
 }
 
 .hud-eyebrow {
   font-family: var(--font-data);
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
+  font-size: 0.64rem;
+  line-height: 1.35;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 
 .hud-formula {
   font-family: var(--font-data);
-  font-size: 0.76rem;
-  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
 }
 
 .hud-caption {
   font-family: var(--font-hud);
-  font-size: 0.82rem;
-  letter-spacing: 0.14em;
+  font-size: 0.68rem;
+  line-height: 1;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .hud-value {
   font-family: var(--font-data);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+}
+
+/* Tablet typeface scale (>= 640px) */
+@media (min-width: 640px) {
+  .holo-title-top {
+    font-size: 0.94rem;
+    letter-spacing: 0.1em;
+  }
+
+  .holo-subtitle {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+  }
+
+  .holo-date-label {
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+  }
+
+  .holo-date-num {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+  }
+
+  .holo-model-banner {
+    font-size: clamp(2.15rem, 4.4vw, 2.75rem);
+    letter-spacing: 0.14em;
+  }
+
+  .holo-percent-value {
+    font-size: clamp(2rem, 3.6vw, 2.35rem);
+  }
+
+  .holo-percent-unit {
+    font-size: 1.05rem;
+  }
+
+  .holo-micro-stack {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+  }
+
+  .hud-eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.11em;
+  }
+
+  .hud-caption {
+    font-size: 0.74rem;
+    letter-spacing: 0.09em;
+  }
+
+  .hud-value {
+    font-size: 0.72rem;
+  }
+}
+
+/* Desktop typeface scale (>= 1024px) */
+@media (min-width: 1024px) {
+  .holo-title-top {
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    letter-spacing: 0.11em;
+  }
+
+  .holo-subtitle {
+    font-size: clamp(0.75rem, 0.92vw, 0.84rem);
+    letter-spacing: 0.1em;
+  }
+
+  .holo-date-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.13em;
+  }
+
+  .holo-date-num {
+    font-size: 0.84rem;
+    letter-spacing: 0.1em;
+  }
+
+  .holo-model-banner {
+    font-size: clamp(2.45rem, 3.85vw, 3.35rem);
+    letter-spacing: 0.15em;
+  }
+
+  .holo-percent-value {
+    font-size: clamp(2.25rem, 3.1vw, 2.75rem);
+  }
+
+  .holo-percent-unit {
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  }
+
+  .holo-micro-stack {
+    font-size: 0.64rem;
+    letter-spacing: 0.13em;
+  }
+
+  .hud-eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.13em;
+  }
+
+  .hud-caption {
+    font-size: 0.78rem;
+    letter-spacing: 0.11em;
+  }
+
+  .hud-value {
+    font-size: 0.75rem;
+    letter-spacing: 0.07em;
+  }
 }
