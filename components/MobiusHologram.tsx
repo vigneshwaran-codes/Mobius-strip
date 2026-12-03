@@ -124,22 +124,22 @@ export default function MobiusHologram(props: Props) {
 
   const storyCaption =
     cutMode === 'knife' && cutStage < 2
-      ? 'Knife Active · Trace cursor along the dashed center line (or click Auto Cut)'
+      ? 'Drag along dashed line v = 0 to cut · Or tap Auto Cut'
       : cutStage === 1
-        ? '01 / 03 · Scissors slicing along center meridian v = 0'
+        ? '01 / 03 · Cutting along v = 0'
         : cutStage === 2
-          ? '02 / 03 · Severed edges lifting into one continuous double loop'
+          ? '02 / 03 · Unfolding 4π loop'
           : cutStage === 3
-            ? '03 / 03 · Single 4π loop unlocked (2 half-twists · two-sided)'
+            ? '03 / 03 · 4π loop · 2 twists · 2 sides'
             : !rotating
-              ? 'Paused · Drag to orbit or press Play to rotate 3D model'
+              ? 'Paused · Drag to orbit'
               : view === 'detail'
-                ? 'Detail · Inspecting 180° half-twist normal inversion'
+                ? 'Detail · 180° half-twist'
                 : view === 'top'
-                  ? 'Top · Tracing the single unbroken 4π boundary edge'
+                  ? 'Top · 4π boundary edge'
                   : view === 'tour'
-                    ? 'Showcase · Orbiting the continuous single-sided band'
-                    : 'Playing · Rotating 3D model · Hover surface to flex glass cells'
+                    ? 'Tour · Auto orbit'
+                    : 'Playing · Touch or drag strip'
 
   return (
     <main className="relative h-[100dvh] w-full overflow-hidden bg-void font-hud text-ice select-none">
@@ -235,10 +235,6 @@ export default function MobiusHologram(props: Props) {
                       '4π',
                     ]}
                   />
-                  <span className="hidden h-px w-4 bg-white/25 sm:inline-block" aria-hidden="true" />
-                  <span className="hidden rounded-md border border-white/25 bg-white/[0.04] px-2 py-0.5 hud-value text-holo-soft sm:inline-block">
-                    Three.js VFX
-                  </span>
                 </div>
               </div>
             </div>
@@ -269,7 +265,7 @@ export default function MobiusHologram(props: Props) {
                         : 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.75)]'
                   }`}
                 />
-                <p className="hud-eyebrow max-w-[calc(100vw-2.75rem)] text-holo-soft sm:max-w-md lg:max-w-lg">
+                <p className="hud-eyebrow max-w-[calc(100vw-2.5rem)] text-holo-soft drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)] sm:max-w-md lg:max-w-lg">
                   {storyCaption}
                 </p>
               </div>
@@ -298,10 +294,10 @@ export default function MobiusHologram(props: Props) {
             <aside
               id="mobius-options-panel"
               aria-label="More strip controls"
-              className="fixed inset-x-3 bottom-[max(7.25rem,calc(env(safe-area-inset-bottom)+6.5rem))] z-30 flex max-h-[54dvh] flex-col gap-3.5 overflow-y-auto overscroll-contain rounded-xl border border-white/20 bg-gradient-to-b from-holo/[0.14] via-panel/95 to-black/90 p-4 shadow-[inset_0_1px_0_rgba(215,248,255,0.24),0_24px_48px_rgba(0,0,0,0.85)] backdrop-blur-2xl sm:inset-x-auto sm:bottom-32 sm:right-6 sm:w-80 sm:max-h-[60dvh] lg:bottom-24 lg:right-8 lg:w-72"
+              className="fixed inset-x-3 bottom-[max(8.5rem,calc(env(safe-area-inset-bottom)+8rem))] z-30 flex max-h-[50dvh] flex-col gap-3.5 overflow-y-auto overscroll-contain rounded-xl border border-white/20 bg-gradient-to-b from-holo/[0.14] via-panel/95 to-black/90 p-4 shadow-[inset_0_1px_0_rgba(215,248,255,0.24),0_24px_48px_rgba(0,0,0,0.85)] backdrop-blur-2xl sm:inset-x-auto sm:bottom-36 sm:right-6 sm:w-80 sm:max-h-[58dvh] lg:bottom-24 lg:right-8 lg:w-72"
             >
               <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-                <span className="hud-caption font-semibold text-ice">Options &amp; Layers</span>
+                <span className="hud-caption font-semibold text-ice">Options</span>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
@@ -513,8 +509,8 @@ export default function MobiusHologram(props: Props) {
 
             <p className="pointer-events-none hidden hud-eyebrow text-holo-dim sm:block">
               {cutMode === 'knife'
-                ? 'Trace dashed center draft line to slice · Drag with button to orbit · Click Auto Cut for guided cut'
-                : 'Hover to flex cells · Click for soliton pulse · Drag to rotate strip'}
+                ? 'Drag along dashed line to cut · Or tap Auto Cut'
+                : 'Touch or hover cells · Tap for wave · Drag to orbit'}
             </p>
           </nav>
         </>

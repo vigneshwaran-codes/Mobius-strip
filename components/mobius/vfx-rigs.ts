@@ -69,18 +69,82 @@ export function buildStudioPMREM(renderer: THREE.WebGLRenderer): THREE.Texture {
   return rt.texture
 }
 
-/** Generates procedural X-etched roughness and V-groove bump textures for glass cells. */
+/** Generates procedural 512×512 optical crystal albedo, micro-grain roughness, and beveled bump textures. */
 export function buildXGlassTextures(track: TrackFn) {
-  const size = 256
+  const size = 512
 
+  // Deterministic PRNG so texture micro-grain is crisp and reproducible
+  let seed = 1337
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647
+    return (seed - 1) / 2147483646
+  }
+
+  // 1. Color / Albedo map: deep sapphire-glass core, dichroic micro-veins & satin chamfered frame
+  const aCanvas = document.createElement('canvas')
+  aCanvas.width = size
+  aCanvas.height = size
+  const aCtx = aCanvas.getContext('2d')!
+  const coreGrad = aCtx.createRadialGradient(size * 0.5, size * 0.5, size * 0.08, size * 0.5, size * 0.5, size * 0.72)
+  coreGrad.addColorStop(0, '#2a85b8')
+  coreGrad.addColorStop(0.65, '#195a80')
+  coreGrad.addColorStop(1, '#0d314a')
+  aCtx.fillStyle = coreGrad
+  aCtx.fillRect(0, 0, size, size)
+
+  // Subtle brushed glass striations & crystalline filaments
+  for (let i = 0; i < 240; i++) {
+    const x0 = rand() * size
+    const y0 = rand() * size
+    const len = 24 + rand() * 88
+    const ang = (rand() < 0.5 ? Math.PI * 0.25 : -Math.PI * 0.25) + (rand() - 0.5) * 0.08
+    aCtx.strokeStyle = rand() < 0.5 ? 'rgba(170, 232, 255, 0.065)' : 'rgba(6, 22, 36, 0.14)'
+    aCtx.lineWidth = 0.8 + rand() * 1.4
+    aCtx.beginPath()
+    aCtx.moveTo(x0, y0)
+    aCtx.lineTo(x0 + Math.cos(ang) * len, y0 + Math.sin(ang) * len)
+    aCtx.stroke()
+  }
+
+  // Outer etched bevel border highlight
+  aCtx.strokeStyle = 'rgba(195, 240, 255, 0.22)'
+  aCtx.lineWidth = 6
+  aCtx.strokeRect(5, 5, size - 10, size - 10)
+
+  const map = track(new THREE.CanvasTexture(aCanvas))
+  map.colorSpace = THREE.SRGBColorSpace
+  map.wrapS = THREE.ClampToEdgeWrapping
+  map.wrapT = THREE.ClampToEdgeWrapping
+  map.anisotropy = 8
+
+  // 2. Micro-grain roughness map: polished glass interior, brushed bevels, etched X-grooves
   const rCanvas = document.createElement('canvas')
   rCanvas.width = size
   rCanvas.height = size
   const rCtx = rCanvas.getContext('2d')!
-  rCtx.fillStyle = '#0e0e0e'
+  const rGrad = rCtx.createRadialGradient(size * 0.5, size * 0.5, size * 0.05, size * 0.5, size * 0.5, size * 0.72)
+  rGrad.addColorStop(0, '#0c0c0c')
+  rGrad.addColorStop(0.75, '#181818')
+  rGrad.addColorStop(1, '#3c3c3c')
+  rCtx.fillStyle = rGrad
   rCtx.fillRect(0, 0, size, size)
-  rCtx.strokeStyle = '#7a7a7a'
-  rCtx.lineWidth = 7
+
+  for (let i = 0; i < 420; i++) {
+    const x = rand() * size
+    const y = rand() * size
+    const l = 14 + rand() * 64
+    const ang = (rand() - 0.5) * 0.22 + (rand() < 0.5 ? 0 : Math.PI * 0.5)
+    const lum = Math.round(18 + rand() * 34)
+    rCtx.strokeStyle = `rgba(${lum},${lum},${lum},0.42)`
+    rCtx.lineWidth = 0.7 + rand() * 1.1
+    rCtx.beginPath()
+    rCtx.moveTo(x, y)
+    rCtx.lineTo(x + Math.cos(ang) * l, y + Math.sin(ang) * l)
+    rCtx.stroke()
+  }
+
+  rCtx.strokeStyle = '#6c6c6c'
+  rCtx.lineWidth = 10
   rCtx.lineCap = 'round'
   rCtx.beginPath()
   rCtx.moveTo(0, 0)
@@ -88,23 +152,37 @@ export function buildXGlassTextures(track: TrackFn) {
   rCtx.moveTo(size, 0)
   rCtx.lineTo(0, size)
   rCtx.stroke()
-  rCtx.strokeStyle = '#5a5a5a'
-  rCtx.lineWidth = 8
-  rCtx.strokeRect(2, 2, size - 4, size - 4)
+  rCtx.strokeStyle = '#525252'
+  rCtx.lineWidth = 12
+  rCtx.strokeRect(4, 4, size - 8, size - 8)
 
   const roughnessMap = track(new THREE.CanvasTexture(rCanvas))
   roughnessMap.wrapS = THREE.ClampToEdgeWrapping
   roughnessMap.wrapT = THREE.ClampToEdgeWrapping
   roughnessMap.anisotropy = 8
 
+  // 3. Bevel & crystalline relief bump map
   const bCanvas = document.createElement('canvas')
   bCanvas.width = size
   bCanvas.height = size
   const bCtx = bCanvas.getContext('2d')!
   bCtx.fillStyle = '#808080'
   bCtx.fillRect(0, 0, size, size)
-  bCtx.strokeStyle = '#303030'
-  bCtx.lineWidth = 8
+
+  // Subtle organic glass surface undulation specks
+  for (let i = 0; i < 360; i++) {
+    const x = rand() * size
+    const y = rand() * size
+    const r = 1 + rand() * 3.5
+    const v = rand() < 0.5 ? 142 : 114
+    bCtx.fillStyle = `rgba(${v},${v},${v},0.22)`
+    bCtx.beginPath()
+    bCtx.arc(x, y, r, 0, Math.PI * 2)
+    bCtx.fill()
+  }
+
+  bCtx.strokeStyle = '#363636'
+  bCtx.lineWidth = 12
   bCtx.lineCap = 'round'
   bCtx.beginPath()
   bCtx.moveTo(0, 0)
@@ -112,16 +190,19 @@ export function buildXGlassTextures(track: TrackFn) {
   bCtx.moveTo(size, 0)
   bCtx.lineTo(0, size)
   bCtx.stroke()
-  bCtx.strokeStyle = '#a8a8a8'
-  bCtx.lineWidth = 6
-  bCtx.strokeRect(3, 3, size - 6, size - 6)
+  bCtx.strokeStyle = '#b4b4b4'
+  bCtx.lineWidth = 10
+  bCtx.strokeRect(5, 5, size - 10, size - 10)
+  bCtx.strokeStyle = '#989898'
+  bCtx.lineWidth = 3
+  bCtx.strokeRect(18, 18, size - 36, size - 36)
 
   const bumpMap = track(new THREE.CanvasTexture(bCanvas))
   bumpMap.wrapS = THREE.ClampToEdgeWrapping
   bumpMap.wrapT = THREE.ClampToEdgeWrapping
   bumpMap.anisotropy = 8
 
-  return { roughnessMap, bumpMap }
+  return { map, roughnessMap, bumpMap }
 }
 
 /** Builds ambient black-space cosmic dust and drifting ash flake particles. */

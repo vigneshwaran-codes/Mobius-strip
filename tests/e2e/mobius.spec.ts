@@ -89,20 +89,34 @@ test.describe('Möbius Strip 3D Hologram E2E', () => {
     await expect(mobius.optionsBtn).toContainText('Options')
     await expect(mobius.optionsBtn).toBeInViewport()
     await expect(mobius.introBtn).toContainText('Intro')
+    if (testInfo.project.name !== 'chromium') {
+      await page.screenshot({ path: `test-results/e2e-${testInfo.project.name}-hud.png` })
+    }
     await expect(mobius.optionsPanel).not.toBeVisible()
     await mobius.optionsBtn.click()
     await expect(mobius.optionsPanel).toBeVisible()
     await expect(mobius.optionsPanel).toBeInViewport()
+    if (testInfo.project.name !== 'chromium') {
+      await page.screenshot({ path: `test-results/e2e-${testInfo.project.name}-options-open.png` })
+    }
     await page.getByRole('button', { name: 'Projection' }).click()
     await page.getByTitle('Reset parameters').click()
     await mobius.optionsBtn.click()
     await expect(mobius.optionsPanel).not.toBeVisible()
 
-    // 4. Full Cut Strip flow — desktop SwiftShader only (mouse coords depend on large canvas)
+    // 4. Touch / drag hover wave & manual Knife Cut across strip
+    await mobius.cutStripBtn.click()
+    await expect(mobius.headline).toHaveText('Center Cut Active')
+    // Touch/drag along the band slices manually in both desktop and touch devices
+    const box = await mobius.canvas.boundingBox()
+    if (!box) throw new Error('Canvas bounding box unavailable')
+    const sliceY = box.y + box.height * 0.48
+    await page.mouse.move(box.x + box.width * 0.34, sliceY)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width * 0.64, sliceY, { steps: 14 })
+    await page.mouse.up()
+
     if (testInfo.project.name === 'chromium') {
-      await mobius.cutStripBtn.click()
-      await expect(mobius.headline).toHaveText('Center Cut Active')
-      await mobius.hoverAndMoveAlongCenter()
       await mobius.autoCutBtn.click()
 
       // Wait for scissor traversal + unfold to complete
@@ -113,6 +127,9 @@ test.describe('Möbius Strip 3D Hologram E2E', () => {
       // Restore: button label flips to 'Cut Strip' instantly on setCutMode('idle')
       await mobius.restoreBtn.click()
       await expect(mobius.cutStripBtn).toBeVisible({ timeout: 10000 })
+    } else {
+      await mobius.cancelCutBtn.click()
+      await expect(mobius.cutStripBtn).toBeVisible()
     }
 
     expect(pageErrors).toEqual([])

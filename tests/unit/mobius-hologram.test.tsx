@@ -131,9 +131,9 @@ describe('MobiusHologram interactive HUD & controls', () => {
     render(<MobiusHologram />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Detail' }))
-    expect(screen.getByText(/180° half-twist normal inversion/i)).toBeInTheDocument()
+    expect(screen.getByText(/180° half-twist/i)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Top' }))
-    expect(screen.getByText(/unbroken 4π boundary edge/i)).toBeInTheDocument()
+    expect(screen.getByText(/4π boundary edge/i)).toBeInTheDocument()
 
     const onCutProgress = lastSceneProps.current.onCutProgress as (pct: number, stage: 0 | 1 | 2 | 3) => void
     const onCutComplete = lastSceneProps.current.onCutComplete as () => void
@@ -144,12 +144,12 @@ describe('MobiusHologram interactive HUD & controls', () => {
     act(() => {
       onCutProgress(30, 1)
     })
-    expect(screen.getByText(/scissors slicing along center meridian/i)).toBeInTheDocument()
+    expect(screen.getByText(/cutting along v = 0/i)).toBeInTheDocument()
 
     act(() => {
       onCutProgress(75, 2)
     })
-    expect(screen.getByText(/severed edges lifting into one continuous double loop/i)).toBeInTheDocument()
+    expect(screen.getByText(/unfolding 4π loop/i)).toBeInTheDocument()
 
     act(() => {
       onCutProgress(100, 3)

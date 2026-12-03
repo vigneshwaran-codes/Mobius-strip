@@ -197,13 +197,21 @@ export function buildStripRuntime(opts: {
     pushVert(s, b.pos, 1, 0, b.s, b.wLocal, b.nLocal)
     pushVert(s, c.pos, 1, 1, c.s, c.wLocal, c.nLocal)
   }
-  const addQuadP = (s: BoxStream, a: CutPt, b: CutPt, c: CutPt, d: CutPt) => {
-    pushVert(s, a.pos, 0, 0, a.s, a.wLocal, a.nLocal)
-    pushVert(s, b.pos, 1, 0, b.s, b.wLocal, b.nLocal)
-    pushVert(s, c.pos, 1, 1, c.s, c.wLocal, c.nLocal)
-    pushVert(s, a.pos, 0, 0, a.s, a.wLocal, a.nLocal)
-    pushVert(s, c.pos, 1, 1, c.s, c.wLocal, c.nLocal)
-    pushVert(s, d.pos, 0, 1, d.s, d.wLocal, d.nLocal)
+  const addQuadP = (
+    s: BoxStream,
+    a: CutPt,
+    b: CutPt,
+    c: CutPt,
+    d: CutPt,
+    uStart = 0,
+    uEnd = 1,
+  ) => {
+    pushVert(s, a.pos, uStart, 0, a.s, a.wLocal, a.nLocal)
+    pushVert(s, b.pos, uEnd, 0, b.s, b.wLocal, b.nLocal)
+    pushVert(s, c.pos, uEnd, 1, c.s, c.wLocal, c.nLocal)
+    pushVert(s, a.pos, uStart, 0, a.s, a.wLocal, a.nLocal)
+    pushVert(s, c.pos, uEnd, 1, c.s, c.wLocal, c.nLocal)
+    pushVert(s, d.pos, uStart, 1, d.s, d.wLocal, d.nLocal)
   }
   const addSegP = (a: CutPt, b: CutPt) => {
     pushVert(lineS, a.pos, 0, 0, a.s, a.wLocal, a.nLocal)
@@ -365,8 +373,11 @@ export function buildStripRuntime(opts: {
     },
   ]
 
-  const u0Pts = Array.from({ length: 7 }, () => makePt())
-  const u1Pts = Array.from({ length: 7 }, () => makePt())
+  const SUB_U = 2
+  const SUB_RIM = 3
+  const subRing = Array.from({ length: SUB_U + 1 }, () => Array.from({ length: 7 }, () => makePt()))
+  const u0Pts = subRing[0]
+  const u1Pts = subRing[SUB_U]
   const eA = makePt()
   const eB = makePt()
   const lA = makePt()
@@ -394,16 +405,33 @@ export function buildStripRuntime(opts: {
       mobius(uMid, def.centerV * W, pCenter)
 
       const len = def.profile.length
-      for (let k = 0; k < len; k++) {
-        const [vf, nl] = def.profile[k]
-        setBoxPt(u0, vf, nl, def.cutHalf, u0Pts[k])
-        setBoxPt(u1, vf, nl, def.cutHalf, u1Pts[k])
+      for (let su = 0; su <= SUB_U; su++) {
+        const uVal = THREE.MathUtils.lerp(u0, u1, su / SUB_U)
+        for (let k = 0; k < len; k++) {
+          const [vf, nl] = def.profile[k]
+          setBoxPt(uVal, vf, nl, def.cutHalf, subRing[su][k])
+        }
       }
 
+      // Curve-subdivided glass faces follow the mathematical helix without polygonal flats along the outer rim
       for (let k = 0; k < len; k++) {
         const kn = (k + 1) % len
-        addQuadP(glassS, u0Pts[k], u1Pts[k], u1Pts[kn], u0Pts[kn])
-        addSegP(u0Pts[k], u1Pts[k])
+        for (let su = 0; su < SUB_U; su++) {
+          addQuadP(
+            glassS,
+            subRing[su][k],
+            subRing[su + 1][k],
+            subRing[su + 1][kn],
+            subRing[su][kn],
+            su / SUB_U,
+            (su + 1) / SUB_U,
+          )
+          // Avoid harsh straight chord lines right on the curved outer nose (rimSide !== 0 at bevel crest)
+          const skipNoseChord = def.rimSide !== 0 && (k === 2 || k === 3 || k === 4)
+          if (!skipNoseChord) {
+            addSegP(subRing[su][k], subRing[su + 1][k])
+          }
+        }
         addSegP(u0Pts[k], u0Pts[kn])
         addSegP(u1Pts[k], u1Pts[kn])
       }
@@ -432,27 +460,31 @@ export function buildStripRuntime(opts: {
         const tIdx = triDir * 0.55
         curPieceIdx = tIdx
         mobius(uMid, triDir * 0.16 * W, pCenter)
-        setBoxPt(u0, triDir * 0.02, triDir * 0.72 * H, def.cutHalf, u0Pts[0])
-        setBoxPt(u1, triDir * 0.31, triDir * 0.72 * H, def.cutHalf, u0Pts[1])
-        setBoxPt(uMid, triDir * 0.16, -triDir * 0.68 * H, def.cutHalf, u0Pts[2])
-        addTriP(glassS, u0Pts[0], u0Pts[1], u0Pts[2])
-        addSegP(u0Pts[0], u0Pts[1])
-        addSegP(u0Pts[1], u0Pts[2])
-        addSegP(u0Pts[2], u0Pts[0])
+        setBoxPt(u0, triDir * 0.02, triDir * 0.72 * H, def.cutHalf, eA)
+        setBoxPt(u1, triDir * 0.31, triDir * 0.72 * H, def.cutHalf, eB)
+        setBoxPt(uMid, triDir * 0.16, -triDir * 0.68 * H, def.cutHalf, lA)
+        addTriP(glassS, eA, eB, lA)
+        addSegP(eA, eB)
+        addSegP(eB, lA)
+        addSegP(lA, eA)
         curPieceIdx = def.index
         mobius(uMid, def.centerV * W, pCenter)
       }
 
       if (def.rimSide !== 0) {
         const rimV = def.rimSide
-        setBoxPt(u0, rimV, 0, def.cutHalf, eA)
-        setBoxPt(uMid, rimV, 0, def.cutHalf, eB)
-        addTubeP(edgeS, eA, eB, 0.013)
-        setBoxPt(u1, rimV, 0, def.cutHalf, eA)
-        addTubeP(edgeS, eB, eA, 0.013)
-
-        addTubeP(edgeS, u0Pts[2], u1Pts[2], 0.005)
-        addTubeP(edgeS, u0Pts[4], u1Pts[4], 0.005)
+        // Smooth curved rim tubes subdivided across SUB_RIM steps so the outer boundary has zero straight facets
+        for (let su = 0; su < SUB_RIM; su++) {
+          const ua = THREE.MathUtils.lerp(u0, u1, su / SUB_RIM)
+          const ub = THREE.MathUtils.lerp(u0, u1, (su + 1) / SUB_RIM)
+          setBoxPt(ua, rimV, 0, def.cutHalf, eA)
+          setBoxPt(ub, rimV, 0, def.cutHalf, eB)
+          addTubeP(edgeS, eA, eB, 0.0135)
+        }
+        for (let su = 0; su < SUB_U; su++) {
+          addTubeP(edgeS, subRing[su][2], subRing[su + 1][2], 0.0055)
+          addTubeP(edgeS, subRing[su][4], subRing[su + 1][4], 0.0055)
+        }
         addSegP(u0Pts[3], u0Pts[2])
         addSegP(u0Pts[3], u0Pts[4])
 
@@ -463,7 +495,7 @@ export function buildStripRuntime(opts: {
     }
   }
 
-  const { roughnessMap: xRoughTex, bumpMap: xBumpTex } = buildXGlassTextures(track)
+  const { map: xAlbedoTex, roughnessMap: xRoughTex, bumpMap: xBumpTex } = buildXGlassTextures(track)
 
   const bindSharedUniforms = (uniforms: Record<string, THREE.IUniform>, isRim = false) => {
     uniforms.uImpulses = boxHoverUniforms.uImpulses
@@ -486,25 +518,26 @@ export function buildStripRuntime(opts: {
 
   const glassMat = track(
     new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(0x1b6388),
-      emissive: new THREE.Color(0x03111c),
-      emissiveIntensity: 0.16,
-      metalness: 0.14,
-      roughness: 0.14,
+      color: new THREE.Color(0x52a8cf),
+      map: xAlbedoTex,
+      emissive: new THREE.Color(0x041522),
+      emissiveIntensity: 0.2,
+      metalness: 0.1,
+      roughness: 0.13,
       roughnessMap: xRoughTex,
       bumpMap: xBumpTex,
-      bumpScale: 0.018,
+      bumpScale: 0.026,
       ior: 1.54,
       reflectivity: 0.96,
       transparent: true,
-      opacity: 0.84,
+      opacity: 0.86,
       depthWrite: true,
       clearcoat: 1.0,
       clearcoatRoughness: 0.04,
-      iridescence: 0.45,
+      iridescence: 0.58,
       iridescenceIOR: 1.38,
-      iridescenceThicknessRange: [140, 420],
-      envMapIntensity: 1.35,
+      iridescenceThicknessRange: [150, 440],
+      envMapIntensity: 1.42,
       side: THREE.DoubleSide,
     }),
   )

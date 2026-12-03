@@ -232,6 +232,7 @@ export function MobiusScene(props: MobiusSceneProps) {
     const toCamLocal = new THREE.Vector3()
     let isPointerInside = false
     let isPointerDown = false
+    let pointerDownOnStrip = false
     let isHoveringStrip = false
     let lastDragX = 0
     let lastDragY = 0
@@ -270,7 +271,53 @@ export function MobiusScene(props: MobiusSceneProps) {
       ctx.lastImpulsePos.copy(localPos)
     }
 
-    const updatePointerHit = (clientX: number, clientY: number, triggerMoveImpulse: boolean) => {
+    const _localRay = new THREE.Ray()
+    const _rayMatInv = new THREE.Matrix4()
+    const _closestPt = new THREE.Vector3()
+
+    const findFallbackBandHit = (clientX: number, clientY: number) => {
+      const s = ctx.strip
+      if (!s || s.boxHoverUniforms.uCut.value >= 0.5) return false
+      const rect = renderer.domElement.getBoundingClientRect()
+      if (rect.width <= 0 || rect.height <= 0) return false
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1
+      raycaster.setFromCamera(pointerNDC, camera)
+
+      root.updateMatrixWorld()
+      _rayMatInv.copy(root.matrixWorld).invert()
+      _localRay.copy(raycaster.ray).applyMatrix4(_rayMatInv)
+
+      let bestDistSq = Infinity
+      let bestU = 0
+      for (let i = 0; i < centerSamples.length; i++) {
+        const sp = centerSamples[i]
+        const dSq = _localRay.distanceSqToPoint(sp.pos)
+        if (dSq < bestDistSq) {
+          bestDistSq = dSq
+          bestU = sp.u
+        }
+      }
+
+      const maxRadius = Math.max(1.05, live.current.stripWidth * 1.15)
+      if (bestDistSq > maxRadius * maxRadius) return false
+
+      mobius(bestU, 0, _closestPt)
+      hitLocalPos.copy(_closestPt)
+      mobiusNormal(bestU, 0, hitLocalNorm)
+      camLocalPos.copy(camera.position)
+      root.worldToLocal(camLocalPos)
+      toCamLocal.subVectors(camLocalPos, hitLocalPos)
+      if (hitLocalNorm.dot(toCamLocal) < 0) hitLocalNorm.negate()
+      return true
+    }
+
+    const updatePointerHit = (
+      clientX: number,
+      clientY: number,
+      triggerMoveImpulse: boolean,
+      allowBandFallback = false,
+    ) => {
       const s = ctx.strip
       if (!s) return false
       const rect = renderer.domElement.getBoundingClientRect()
@@ -281,6 +328,8 @@ export function MobiusScene(props: MobiusSceneProps) {
       raycaster.setFromCamera(pointerNDC, camera)
       const hitTarget = s.boxHoverUniforms.uCut.value >= 0.5 ? s.cutHitMesh : s.boxesGlassMesh
       const hits = raycaster.intersectObject(hitTarget, false)
+      let hasHit = false
+
       if (hits.length > 0) {
         const hit = hits[0]
         root.updateMatrixWorld()
@@ -296,7 +345,12 @@ export function MobiusScene(props: MobiusSceneProps) {
         } else {
           hitLocalNorm.set(0, 1, 0)
         }
+        hasHit = true
+      } else if (allowBandFallback) {
+        hasHit = findFallbackBandHit(clientX, clientY)
+      }
 
+      if (hasHit) {
         ctx.targetHoverPos.copy(hitLocalPos)
         hoverNorm.lerp(hitLocalNorm, 0.45).normalize()
         ctx.hoverTargetStrength = 1
@@ -327,7 +381,9 @@ export function MobiusScene(props: MobiusSceneProps) {
 
       isHoveringStrip = false
       knifeOnStrip = false
-      cutArcState = { ...cutArcState, prevKnifeU: null }
+      if (!isPointerDown) {
+        cutArcState = { ...cutArcState, prevKnifeU: null }
+      }
       ctx.hoverTargetStrength = 0
       renderer.domElement.style.cursor = ''
       return false
@@ -335,7 +391,16 @@ export function MobiusScene(props: MobiusSceneProps) {
 
     const onPointerMove = (e: PointerEvent) => {
       isPointerInside = true
+      const isTouchLike = e.pointerType !== 'mouse'
+      const knifeManualSlice = live.current.cutMode === 'knife' && unfoldT <= 0.001
+
       if (isPointerDown) {
+        if (knifeManualSlice && pointerDownOnStrip) {
+          // When dragging directly on the strip in Knife mode (touch, pen, or mouse), manually slice along v = 0
+          updatePointerHit(e.clientX, e.clientY, true, true)
+          return
+        }
+
         const dx = e.clientX - lastDragX
         const dy = e.clientY - lastDragY
         lastDragX = e.clientX
@@ -343,33 +408,54 @@ export function MobiusScene(props: MobiusSceneProps) {
         targetRotY += dx * 0.008
         targetRotX = THREE.MathUtils.clamp(targetRotX + dy * 0.006, -0.58, 0.72)
         renderer.domElement.style.cursor = 'grabbing'
+
+        // Keep glass cells flexing under finger drag on touch/pen devices
+        if (isTouchLike) {
+          updatePointerHit(e.clientX, e.clientY, true, true)
+        }
       } else {
-        updatePointerHit(e.clientX, e.clientY, true)
+        updatePointerHit(e.clientX, e.clientY, true, knifeManualSlice)
       }
     }
     const onPointerDown = (e: PointerEvent) => {
+      isPointerInside = true
       isPointerDown = true
       lastDragX = e.clientX
       lastDragY = e.clientY
       downX = e.clientX
       downY = e.clientY
-      renderer.domElement.style.cursor = 'grabbing'
+      const isTouchLike = e.pointerType !== 'mouse'
+      const knifeManualSlice = live.current.cutMode === 'knife' && unfoldT <= 0.001
+      pointerDownOnStrip = updatePointerHit(e.clientX, e.clientY, true, isTouchLike || knifeManualSlice)
+      if (!(knifeManualSlice && pointerDownOnStrip)) {
+        renderer.domElement.style.cursor = 'grabbing'
+      }
     }
     const onPointerUp = (e: PointerEvent) => {
+      const wasDownOnStrip = pointerDownOnStrip
       isPointerDown = false
+      pointerDownOnStrip = false
       const moved = Math.hypot(e.clientX - downX, e.clientY - downY)
-      if (moved < 6 && isPointerInside) {
-        const hitOk = updatePointerHit(e.clientX, e.clientY, true)
+      const tapThreshold = e.pointerType !== 'mouse' ? 12 : 6
+      if (moved < tapThreshold && isPointerInside) {
+        const hitOk = updatePointerHit(e.clientX, e.clientY, true) || wasDownOnStrip
         if (hitOk && ctx.strip) {
           ctx.strip.clickPulseUniform.set(hitLocalPos.x, hitLocalPos.y, hitLocalPos.z, 0.001)
         }
-      } else if (isPointerInside) {
+      } else if (e.pointerType === 'mouse' && isPointerInside) {
         updatePointerHit(e.clientX, e.clientY, false)
+      } else {
+        isHoveringStrip = false
+        knifeOnStrip = false
+        cutArcState = { ...cutArcState, prevKnifeU: null }
+        ctx.hoverTargetStrength = 0
+        renderer.domElement.style.cursor = ''
       }
     }
     const onPointerLeave = () => {
       isPointerInside = false
       isPointerDown = false
+      pointerDownOnStrip = false
       isHoveringStrip = false
       knifeOnStrip = false
       cutArcState = { ...cutArcState, prevKnifeU: null }
@@ -380,6 +466,7 @@ export function MobiusScene(props: MobiusSceneProps) {
     renderer.domElement.addEventListener('pointermove', onPointerMove)
     renderer.domElement.addEventListener('pointerdown', onPointerDown)
     renderer.domElement.addEventListener('pointerup', onPointerUp)
+    renderer.domElement.addEventListener('pointercancel', onPointerLeave)
     renderer.domElement.addEventListener('pointerleave', onPointerLeave)
 
     const clock = new THREE.Clock()
@@ -468,7 +555,7 @@ export function MobiusScene(props: MobiusSceneProps) {
 
       const showKnife =
         (p.cutMode === 'auto' && cutArcState.cutArcSpan < TAU) ||
-        (p.cutMode === 'knife' && knifeOnStrip && cutArcState.cutArcSpan < TAU * 0.94)
+        (p.cutMode === 'knife' && cutArcState.cutArcSpan < TAU * 0.94)
       knifeRig.group.visible = showKnife
       if (showKnife) {
         mobius(cutArcState.cutTipU, 0, _knifePos)
@@ -662,6 +749,7 @@ export function MobiusScene(props: MobiusSceneProps) {
       renderer.domElement.removeEventListener('pointermove', onPointerMove)
       renderer.domElement.removeEventListener('pointerdown', onPointerDown)
       renderer.domElement.removeEventListener('pointerup', onPointerUp)
+      renderer.domElement.removeEventListener('pointercancel', onPointerLeave)
       renderer.domElement.removeEventListener('pointerleave', onPointerLeave)
       if (ctx.strip) {
         ctx.strip.dispose()

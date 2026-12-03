@@ -11,7 +11,7 @@ const webglLaunchArgs = [
 
 export default defineConfig({
   testDir: './tests/e2e',
-  timeout: 150000,
+  timeout: 180000,
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
