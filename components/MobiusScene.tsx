@@ -14,6 +14,7 @@ import {
   buildCenterlineSamples,
   closestCenterU,
   computeCutProgress,
+  computeHologramFlicker,
   computeResponsiveCameraScale,
   cutLoopPoint,
   mobius,
@@ -40,12 +41,13 @@ import {
 
 export type { CutMode, ViewName }
 
-const O = new THREE.Vector3(0, -0.08, 0)
+const O = new THREE.Vector3(0, 0.14, 0)
 const VIEWS: Record<ViewName, { pos: THREE.Vector3; target: THREE.Vector3 }> = {
-  hero: { pos: new THREE.Vector3(0, 1.85, 6.45), target: O },
-  detail: { pos: new THREE.Vector3(-1.45, 1.15, 2.75), target: new THREE.Vector3(-1.95, 0.35, 0.45) },
-  top: { pos: new THREE.Vector3(0, 7.6, 0.01), target: new THREE.Vector3(0, -0.2, 0) },
-  tour: { pos: new THREE.Vector3(2.8, 2.2, 5.8), target: O },
+  hero: { pos: new THREE.Vector3(0, 2.05, 6.85), target: O },
+  perspective: { pos: new THREE.Vector3(4.35, 2.85, 5.45), target: new THREE.Vector3(0, 0.25, 0) },
+  detail: { pos: new THREE.Vector3(-1.45, 1.38, 2.85), target: new THREE.Vector3(-1.95, 0.6, 0.45) },
+  top: { pos: new THREE.Vector3(0, 7.8, 0.01), target: new THREE.Vector3(0, 0.05, 0) },
+  tour: { pos: new THREE.Vector3(2.8, 2.38, 5.95), target: O },
 }
 
 const _retCutTmp = new THREE.Vector3()
@@ -106,7 +108,7 @@ export function MobiusScene(props: MobiusSceneProps) {
     controls.target.copy(O)
 
     const root = new THREE.Group()
-    root.position.y = 0.36
+    root.position.y = 0.66
     root.rotation.set(0.24, 0, -0.22)
     scene.add(root)
 
@@ -240,6 +242,10 @@ export function MobiusScene(props: MobiusSceneProps) {
     let downY = 0
     let targetRotX = 0.24
     let targetRotY = 0
+    let parallaxTargetX = 0
+    let parallaxTargetY = 0
+    let parallaxCurX = 0
+    let parallaxCurY = 0
     const hoverNorm = new THREE.Vector3(0, 1, 0)
     const _retUp = new THREE.Vector3(0, 0, 1)
     const _retQuat = new THREE.Quaternion()
@@ -391,6 +397,11 @@ export function MobiusScene(props: MobiusSceneProps) {
 
     const onPointerMove = (e: PointerEvent) => {
       isPointerInside = true
+      const rect = renderer.domElement.getBoundingClientRect()
+      if (rect.width > 0 && rect.height > 0) {
+        parallaxTargetX = THREE.MathUtils.clamp(((e.clientX - rect.left) / rect.width) * 2 - 1, -1, 1)
+        parallaxTargetY = THREE.MathUtils.clamp(-(((e.clientY - rect.top) / rect.height) * 2 - 1), -1, 1)
+      }
       const isTouchLike = e.pointerType !== 'mouse'
       const knifeManualSlice = live.current.cutMode === 'knife' && unfoldT <= 0.001
 
@@ -458,6 +469,8 @@ export function MobiusScene(props: MobiusSceneProps) {
       pointerDownOnStrip = false
       isHoveringStrip = false
       knifeOnStrip = false
+      parallaxTargetX = 0
+      parallaxTargetY = 0
       cutArcState = { ...cutArcState, prevKnifeU: null }
       ctx.hoverTargetStrength = 0
       renderer.domElement.style.cursor = ''
@@ -644,7 +657,7 @@ export function MobiusScene(props: MobiusSceneProps) {
       const breathX = p.autoRotate && !reduceMotion ? Math.sin(motionTime * 0.62) * 0.14 * introEase : 0
       const breathZ = p.autoRotate && !reduceMotion ? Math.cos(motionTime * 0.48) * 0.07 * introEase : 0
 
-      root.position.y = THREE.MathUtils.lerp(-1.45, 0.36, introEase) + floatY
+      root.position.y = THREE.MathUtils.lerp(-1.35, 0.66, introEase) + floatY
       root.scale.setScalar(THREE.MathUtils.lerp(0.56, 1.0, introEase))
       root.rotation.y += (targetRotY - root.rotation.y) * Math.min(dt * 8, 1)
       root.rotation.x += (targetRotX + breathX - root.rotation.x) * Math.min(dt * 8, 1)
@@ -692,8 +705,10 @@ export function MobiusScene(props: MobiusSceneProps) {
         s.boxHoverUniforms.uMotionScale.value = (reduceMotion ? 0.35 : 1.0) * p.hoverSplit
         s.boxHoverUniforms.uManualSplit.value +=
           (p.explodePreview - s.boxHoverUniforms.uManualSplit.value) * Math.min(dt * 7, 1)
+        const flickerVal = computeHologramFlicker(motionTime, p.autoRotate && !reduceMotion && introEase > 0.95)
         s.boxHoverUniforms.uLoadPhase.value = loadPhase
         s.boxHoverUniforms.uTime.value = motionTime
+        s.boxHoverUniforms.uFlicker.value = flickerVal
         s.boxHoverUniforms.uIntro.value = introAmount
         s.boxHoverUniforms.uCut.value = cutVal
         s.boxHoverUniforms.uCutRaw.value = cutRaw
@@ -703,13 +718,13 @@ export function MobiusScene(props: MobiusSceneProps) {
         s.draftMat.uniforms.uArmed.value = p.cutMode === 'knife' || p.cutMode === 'auto' ? 1 : 0
         s.draftMat.uniforms.uCutArc.value.set(cutArcState.cutArcMin, cutArcState.cutArcSpan)
 
-        const haloPulse = 0.045 + Math.sin(motionTime * 1.6) * 0.012
+        const haloPulse = 0.045 + Math.sin(motionTime * 1.6) * 0.012 + flickerVal * 0.14
         const seamLaserBoost = cutArcState.cutArcSpan > 0.01 && unfoldT < 0.5 ? 0.45 : 0
         s.edgeHaloMat.opacity = haloPulse * (1 - cutVal)
         s.cutHaloMat.opacity = haloPulse * cutVal
-        s.spineMat.opacity = 0.16 * (1 - cutVal) + seamLaserBoost
-        s.spineMat.color.setHex(seamLaserBoost > 0.1 ? 0xffbf5e : 0x58d4ff)
-        s.cutSpineMat.opacity = 0.16 * cutVal
+        s.spineMat.opacity = (0.16 + flickerVal * 0.22) * (1 - cutVal) + seamLaserBoost
+        s.spineMat.color.setHex(seamLaserBoost > 0.1 ? 0xffbf5e : 0x8ee8ff)
+        s.cutSpineMat.opacity = (0.16 + flickerVal * 0.22) * cutVal
       }
 
       if (s && s.boxHoverUniforms.uHoverStrength.value > 0.05 && p.cutMode !== 'knife') {
@@ -736,11 +751,20 @@ export function MobiusScene(props: MobiusSceneProps) {
       bloomPass.strength = p.bloom
       holoMatRig.projectionGroup.visible = p.showProjection
       holoMatRig.update(motionTime, cutVal)
-      spaceField.update(motionTime)
+      const desiredPx = reduceMotion ? 0 : parallaxTargetX * 0.65 + Math.sin(targetRotY * 0.45) * 0.55
+      const desiredPy = reduceMotion ? 0 : parallaxTargetY * 0.55 + (targetRotX - 0.24) * 0.75
+      parallaxCurX += (desiredPx - parallaxCurX) * Math.min(dt * 4.5, 1)
+      parallaxCurY += (desiredPy - parallaxCurY) * Math.min(dt * 4.5, 1)
+      spaceField.update(motionTime, parallaxCurX, parallaxCurY)
       reticle.children[0].rotation.z = motionTime * 0.75
 
       composer.render()
+      if (!didSignalReady) {
+        didSignalReady = true
+        p.onReady?.()
+      }
     }
+    let didSignalReady = false
     loop()
 
     return () => {

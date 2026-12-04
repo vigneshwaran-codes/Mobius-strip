@@ -1,7 +1,7 @@
 import type * as THREE from 'three'
 import type { CutStage } from '@/lib/mobius-math'
 
-export type ViewName = 'hero' | 'detail' | 'top' | 'tour'
+export type ViewName = 'hero' | 'perspective' | 'detail' | 'top' | 'tour'
 export type CutMode = 'idle' | 'knife' | 'auto' | 'cut'
 
 export type TrackFn = <T extends { dispose: () => void }>(item: T) => T
@@ -29,6 +29,7 @@ export type MobiusSceneProps = {
   view: ViewName
   viewNonce: number
   introNonce: number
+  onReady?: () => void
   onCutProgress?: (pct: number, stage: CutStage) => void
   onCutComplete?: () => void
 }
@@ -66,6 +67,7 @@ export type StripRuntime = {
     uManualSplit: { value: number }
     uLoadPhase: { value: number }
     uTime: { value: number }
+    uFlicker: { value: number }
     uIntro: { value: number }
     uCut: { value: number }
     uCutRaw: { value: number }

@@ -80,25 +80,26 @@ export function buildXGlassTextures(track: TrackFn) {
     return (seed - 1) / 2147483646
   }
 
-  // 1. Color / Albedo map: deep sapphire-glass core, dichroic micro-veins & satin chamfered frame
+  // 1. Color / Albedo map: Arctic glacier ice core, frost-cyan facets & crystalline veins
   const aCanvas = document.createElement('canvas')
   aCanvas.width = size
   aCanvas.height = size
   const aCtx = aCanvas.getContext('2d')!
-  const coreGrad = aCtx.createRadialGradient(size * 0.5, size * 0.5, size * 0.08, size * 0.5, size * 0.5, size * 0.72)
-  coreGrad.addColorStop(0, '#2a85b8')
-  coreGrad.addColorStop(0.65, '#195a80')
-  coreGrad.addColorStop(1, '#0d314a')
+  const coreGrad = aCtx.createRadialGradient(size * 0.5, size * 0.5, size * 0.06, size * 0.5, size * 0.5, size * 0.74)
+  coreGrad.addColorStop(0, '#bdf2ff')
+  coreGrad.addColorStop(0.48, '#5ac9eb')
+  coreGrad.addColorStop(0.84, '#247aa0')
+  coreGrad.addColorStop(1, '#124a68')
   aCtx.fillStyle = coreGrad
   aCtx.fillRect(0, 0, size, size)
 
-  // Subtle brushed glass striations & crystalline filaments
+  // Subtle glacial ice striations & crystalline filaments
   for (let i = 0; i < 240; i++) {
     const x0 = rand() * size
     const y0 = rand() * size
     const len = 24 + rand() * 88
     const ang = (rand() < 0.5 ? Math.PI * 0.25 : -Math.PI * 0.25) + (rand() - 0.5) * 0.08
-    aCtx.strokeStyle = rand() < 0.5 ? 'rgba(170, 232, 255, 0.065)' : 'rgba(6, 22, 36, 0.14)'
+    aCtx.strokeStyle = rand() < 0.55 ? 'rgba(228, 250, 255, 0.095)' : 'rgba(10, 42, 64, 0.14)'
     aCtx.lineWidth = 0.8 + rand() * 1.4
     aCtx.beginPath()
     aCtx.moveTo(x0, y0)
@@ -106,8 +107,8 @@ export function buildXGlassTextures(track: TrackFn) {
     aCtx.stroke()
   }
 
-  // Outer etched bevel border highlight
-  aCtx.strokeStyle = 'rgba(195, 240, 255, 0.22)'
+  // Outer etched frost-ice bevel border highlight
+  aCtx.strokeStyle = 'rgba(230, 251, 255, 0.34)'
   aCtx.lineWidth = 6
   aCtx.strokeRect(5, 5, size - 10, size - 10)
 
@@ -205,9 +206,9 @@ export function buildXGlassTextures(track: TrackFn) {
   return { map, roughnessMap, bumpMap }
 }
 
-/** Builds ambient black-space cosmic dust and drifting ash flake particles. */
+/** Builds ambient black-space cosmic dust and drifting ash flake particles with multi-depth parallax. */
 export function buildSpaceField(pixelRatio: number, track: TrackFn) {
-  const DUST_COUNT = 1900
+  const DUST_COUNT = 2100
   const ASH_COUNT = 520
   const total = DUST_COUNT + ASH_COUNT
 
@@ -217,17 +218,20 @@ export function buildSpaceField(pixelRatio: number, track: TrackFn) {
   const aAlpha = new Float32Array(total)
   const aDrift = new Float32Array(total * 3)
   const aSeed = new Float32Array(total)
+  const aParallax = new Float32Array(total)
 
   const cTmp = new THREE.Color()
   for (let i = 0; i < total; i++) {
     const isAsh = i >= DUST_COUNT
     const theta = Math.random() * Math.PI * 2
     const phi = Math.acos(2 * Math.random() - 1)
-    const r = isAsh ? 2.4 + Math.random() * 10.5 : 3.2 + Math.random() * 15.0
+    const r = isAsh ? 2.4 + Math.random() * 8.5 : 3.8 + Math.random() * 22.0
 
-    pos[i * 3] = Math.sin(phi) * Math.cos(theta) * r * 1.15
-    pos[i * 3 + 1] = Math.cos(phi) * r * 0.72
+    pos[i * 3] = Math.sin(phi) * Math.cos(theta) * r * 1.18
+    pos[i * 3 + 1] = Math.cos(phi) * r * 0.74
     pos[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * r
+    // Near particles shift faster than deep-space background stars for crisp 3D parallax
+    aParallax[i] = THREE.MathUtils.clamp(1.65 - (r - 2.4) / 15.5, 0.14, 1.65)
 
     if (isAsh) {
       const ember = Math.random() < 0.22
@@ -265,6 +269,7 @@ export function buildSpaceField(pixelRatio: number, track: TrackFn) {
   geo.setAttribute('aAlpha', new THREE.BufferAttribute(aAlpha, 1))
   geo.setAttribute('aDrift', new THREE.BufferAttribute(aDrift, 3))
   geo.setAttribute('aSeed', new THREE.BufferAttribute(aSeed, 1))
+  geo.setAttribute('aParallax', new THREE.BufferAttribute(aParallax, 1))
 
   const mat = track(
     new THREE.ShaderMaterial({
@@ -274,15 +279,18 @@ export function buildSpaceField(pixelRatio: number, track: TrackFn) {
       uniforms: {
         uTime: { value: 0 },
         uPR: { value: pixelRatio },
+        uParallax: { value: new THREE.Vector2(0, 0) },
       },
       vertexShader: /* glsl */ `
         uniform float uTime;
         uniform float uPR;
+        uniform vec2 uParallax;
         attribute vec3 aColor;
         attribute float aSize;
         attribute float aAlpha;
         attribute vec3 aDrift;
         attribute float aSeed;
+        attribute float aParallax;
         varying vec3 vColor;
         varying float vAlpha;
         varying float vSeed;
@@ -291,6 +299,14 @@ export function buildSpaceField(pixelRatio: number, track: TrackFn) {
           p.x += sin(uTime * 0.4 + aSeed) * 0.14;
           p.z += cos(uTime * 0.35 + aSeed * 1.3) * 0.14;
           p.y = mod(p.y + 9.0, 18.0) - 9.0;
+
+          // Multi-plane 3D space parallax offset driven by pointer & strip orbit
+          float pAng = uParallax.x * aParallax * 0.085;
+          float pc = cos(pAng);
+          float ps = sin(pAng);
+          p.xz = vec2(p.x * pc - p.z * ps, p.x * ps + p.z * pc);
+          p.xy += uParallax * aParallax * vec2(-1.45, 0.95);
+
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
           float twinkle = 0.72 + 0.28 * sin(uTime * 1.3 + aSeed * 3.0);
@@ -319,8 +335,9 @@ export function buildSpaceField(pixelRatio: number, track: TrackFn) {
   points.frustumCulled = false
   return {
     points,
-    update: (t: number) => {
+    update: (t: number, px = 0, py = 0) => {
       mat.uniforms.uTime.value = t
+      mat.uniforms.uParallax.value.set(px, py)
     },
   }
 }

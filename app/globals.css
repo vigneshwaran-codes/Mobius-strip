@@ -7,10 +7,13 @@
   --color-holo-soft: #8fb8d8;
   --color-holo-dim: #52738f;
   --color-ice: #dff8ff;
+  --color-glacier: #7ce6ff;
+  --color-glacier-deep: #155c7d;
+  --color-glacier-frost: #e6fbff;
   --color-mint: #4af6a8;
   --color-alert: #ff5a36;
   --color-readout: #3fe0c5;
-  --font-display: var(--font-saira-condensed), var(--font-syne-mono), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bruno-ace), var(--font-syne-mono), ui-sans-serif, system-ui, sans-serif;
   --font-hud: var(--font-syne-mono), var(--font-barlow-condensed), ui-monospace, monospace;
   --font-data: var(--font-syne-mono), ui-monospace, monospace;
 }
@@ -256,5 +259,78 @@
   .hud-value {
     font-size: 0.75rem;
     letter-spacing: 0.07em;
+  }
+}
+
+@keyframes mobius-orbit-dash {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes mobius-float-3d {
+  0%,
+  100% {
+    transform: perspective(600px) translateY(0px) rotateX(6deg) rotateY(-8deg) rotateZ(-1deg) scale(0.98);
+  }
+  50% {
+    transform: perspective(600px) translateY(-7px) rotateX(-5deg) rotateY(9deg) rotateZ(1.5deg) scale(1.03);
+  }
+}
+
+@keyframes mobius-rib-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  45% {
+    opacity: 0.98;
+  }
+}
+
+@keyframes mobius-reticle-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.mobius-preloader-trace {
+  stroke-dasharray: 28 72;
+  animation: mobius-orbit-dash 1.05s linear infinite;
+}
+
+.mobius-preloader-trace-rev {
+  stroke-dasharray: 22 78;
+  animation: mobius-orbit-dash 1.45s linear infinite reverse;
+}
+
+.mobius-preloader-ring {
+  animation: mobius-float-3d 2.4s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+.mobius-preloader-rib {
+  animation: mobius-rib-pulse 1.15s ease-in-out infinite;
+}
+
+.mobius-preloader-reticle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mobius-reticle-spin 4.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobius-preloader-trace,
+  .mobius-preloader-trace-rev,
+  .mobius-preloader-ring,
+  .mobius-preloader-rib,
+  .mobius-preloader-reticle {
+    animation: none;
   }
 }

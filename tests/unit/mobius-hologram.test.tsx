@@ -19,6 +19,12 @@ describe('MobiusHologram interactive HUD & controls', () => {
   it('renders relevant Möbius topology copy with Options collapsed by default', () => {
     render(<MobiusHologram />)
 
+    expect(screen.getByTestId('mobius-preloader')).toBeInTheDocument()
+    const onReady = lastSceneProps.current.onReady as () => void
+    act(() => {
+      onReady()
+    })
+
     expect(screen.getByText('Möbius Topology')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'Möbius Manifold' })).toBeInTheDocument()
     expect(screen.getByText('180°')).toBeInTheDocument()
@@ -75,6 +81,10 @@ describe('MobiusHologram interactive HUD & controls', () => {
     expect(lastSceneProps.current.view).toBe('tour')
     expect(lastSceneProps.current.autoRotate).toBe(true)
 
+    fireEvent.click(screen.getByRole('button', { name: '3D' }))
+    expect(lastSceneProps.current.view).toBe('perspective')
+    expect(screen.getByText(/three\.js perspective view/i)).toBeInTheDocument()
+
     const prevIntro = Number(lastSceneProps.current.introNonce)
     fireEvent.click(screen.getByTitle('Replay 3D entrance motion render'))
     expect(lastSceneProps.current.view).toBe('hero')
@@ -107,12 +117,10 @@ describe('MobiusHologram interactive HUD & controls', () => {
     expect(lastSceneProps.current.showEdge).toBe(false)
     expect(lastSceneProps.current.showParticles).toBe(false)
 
-    fireEvent.change(screen.getByLabelText(/hover wave/i), { target: { value: '1.4' } })
     fireEvent.change(screen.getByLabelText(/split view/i), { target: { value: '0.5' } })
     fireEvent.change(screen.getByLabelText(/strip width/i), { target: { value: '1.2' } })
     fireEvent.change(screen.getByLabelText(/density/i), { target: { value: '96' } })
     fireEvent.change(screen.getByLabelText(/flow speed/i), { target: { value: '2.0' } })
-    expect(lastSceneProps.current.hoverSplit).toBe(1.4)
     expect(lastSceneProps.current.explodePreview).toBe(0.5)
     expect(lastSceneProps.current.stripWidth).toBe(1.2)
     expect(lastSceneProps.current.boxCount).toBe(96)
@@ -122,6 +130,11 @@ describe('MobiusHologram interactive HUD & controls', () => {
     expect(lastSceneProps.current.showProjection).toBe(true)
     expect(lastSceneProps.current.showGlass).toBe(true)
     expect(lastSceneProps.current.bloom).toBe(0.18)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Layers' }))
+    expect(screen.queryByRole('button', { name: 'Glass' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Layers' }))
+    expect(screen.getByRole('button', { name: 'Glass' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Close panel' }))
     expect(screen.queryByLabelText('More strip controls')).not.toBeInTheDocument()

@@ -107,6 +107,7 @@ export function buildStripRuntime(opts: {
     uManualSplit: { value: opts.explodePreview },
     uLoadPhase: { value: 0 },
     uTime: { value: 0 },
+    uFlicker: { value: 0 },
     uIntro: { value: 0 },
     uCut: { value: opts.cutMobius ? 1 : 0 },
     uCutRaw: { value: opts.cutMobius ? 1 : 0 },
@@ -508,6 +509,7 @@ export function buildStripRuntime(opts: {
     uniforms.uManualSplit = boxHoverUniforms.uManualSplit
     uniforms.uLoadPhase = boxHoverUniforms.uLoadPhase
     uniforms.uTime = boxHoverUniforms.uTime
+    uniforms.uFlicker = boxHoverUniforms.uFlicker
     uniforms.uIntro = boxHoverUniforms.uIntro
     uniforms.uCut = boxHoverUniforms.uCut
     uniforms.uCutRaw = boxHoverUniforms.uCutRaw
@@ -518,26 +520,26 @@ export function buildStripRuntime(opts: {
 
   const glassMat = track(
     new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(0x52a8cf),
+      color: new THREE.Color(0x8be4ff),
       map: xAlbedoTex,
-      emissive: new THREE.Color(0x041522),
-      emissiveIntensity: 0.2,
-      metalness: 0.1,
-      roughness: 0.13,
+      emissive: new THREE.Color(0x072638),
+      emissiveIntensity: 0.24,
+      metalness: 0.08,
+      roughness: 0.1,
       roughnessMap: xRoughTex,
       bumpMap: xBumpTex,
       bumpScale: 0.026,
-      ior: 1.54,
-      reflectivity: 0.96,
+      ior: 1.48,
+      reflectivity: 0.98,
       transparent: true,
-      opacity: 0.86,
+      opacity: 0.88,
       depthWrite: true,
       clearcoat: 1.0,
       clearcoatRoughness: 0.04,
-      iridescence: 0.58,
-      iridescenceIOR: 1.38,
-      iridescenceThicknessRange: [150, 440],
-      envMapIntensity: 1.42,
+      iridescence: 0.72,
+      iridescenceIOR: 1.36,
+      iridescenceThicknessRange: [160, 480],
+      envMapIntensity: 1.55,
       side: THREE.DoubleSide,
     }),
   )
@@ -560,7 +562,7 @@ export function buildStripRuntime(opts: {
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\nvarying float vHover;\nvarying float vLoad;\nvarying float vFresnel;\nvarying vec2 vBoxUv;`,
+        `#include <common>\nuniform float uFlicker;\nvarying float vHover;\nvarying float vLoad;\nvarying float vFresnel;\nvarying vec2 vBoxUv;`,
       )
       .replace(
         '#include <emissivemap_fragment>',
@@ -569,12 +571,12 @@ export function buildStripRuntime(opts: {
         float _d2 = abs(vBoxUv.x + vBoxUv.y - 1.0);
         float _xMask = 1.0 - smoothstep(0.012, 0.04, min(_d1, _d2));
         float _fMask = 1.0 - smoothstep(0.012, 0.045, min(min(vBoxUv.x, 1.0 - vBoxUv.x), min(vBoxUv.y, 1.0 - vBoxUv.y)));
-        vec3 _iceCyan = vec3(0.38, 0.88, 1.0);
-        vec3 _pearl = vec3(0.92, 0.98, 1.0);
-        vec3 _warmGold = vec3(1.0, 0.72, 0.34);
-        vec3 _rimTint = mix(_iceCyan, mix(_pearl, _warmGold, 0.52 * vHover), clamp(vHover * 0.9 + vLoad * 0.25, 0.0, 1.0));
-        vec3 _etchTint = mix(vec3(0.14, 0.5, 0.74), _rimTint, clamp(vLoad * 0.55 + vHover * 0.9, 0.0, 1.0));
-        totalEmissiveRadiance += _rimTint * (vFresnel * (0.24 + vHover * 0.55));
+        vec3 _iceCyan = vec3(0.52, 0.94, 1.0);
+        vec3 _pearl = vec3(0.95, 0.99, 1.0);
+        vec3 _warmGold = vec3(1.0, 0.78, 0.42);
+        vec3 _rimTint = mix(_iceCyan, mix(_pearl, _warmGold, 0.48 * vHover), clamp(vHover * 0.9 + vLoad * 0.25, 0.0, 1.0));
+        vec3 _etchTint = mix(vec3(0.24, 0.68, 0.88), _rimTint, clamp(vLoad * 0.55 + vHover * 0.9, 0.0, 1.0));
+        totalEmissiveRadiance += _rimTint * (vFresnel * (0.24 + vHover * 0.55) + uFlicker * (0.14 + 0.16 * vFresnel));
         totalEmissiveRadiance += _etchTint * (_xMask * (0.14 + vLoad * 0.35 + vHover * 0.65) + _fMask * (0.11 + vHover * 0.45));`,
       )
   }
@@ -604,8 +606,8 @@ export function buildStripRuntime(opts: {
       blending: THREE.AdditiveBlending,
       uniforms: {
         ...boxHoverUniforms,
-        uColor: { value: new THREE.Color(0x68c4f4) },
-        uHot: { value: new THREE.Color(0xd2f7ff) },
+        uColor: { value: new THREE.Color(0x7ae2ff) },
+        uHot: { value: new THREE.Color(0xeefbff) },
       },
       vertexShader: /* glsl */ `
         ${BOX_HOVER_GLSL}
@@ -640,8 +642,8 @@ export function buildStripRuntime(opts: {
       blending: THREE.AdditiveBlending,
       uniforms: {
         ...boxHoverUniforms,
-        uColor: { value: new THREE.Color(0x38bdf8) },
-        uHot: { value: new THREE.Color(0xe0f2fe) },
+        uColor: { value: new THREE.Color(0x6cd8ff) },
+        uHot: { value: new THREE.Color(0xf4fcff) },
       },
       vertexShader: /* glsl */ `
         ${BOX_HOVER_GLSL}
@@ -796,8 +798,8 @@ export function buildStripRuntime(opts: {
         uPhase: { value: 0 },
         uDir: { value: 1 },
         uPR: { value: pixelRatio },
-        uColor: { value: new THREE.Color(0x2a94de) },
-        uHot: { value: new THREE.Color(0xc4f0ff) },
+        uColor: { value: new THREE.Color(0x4cc3f0) },
+        uHot: { value: new THREE.Color(0xecfbff) },
         uR: { value: R },
         uW: { value: W },
         uCutW: { value: W_CUT },

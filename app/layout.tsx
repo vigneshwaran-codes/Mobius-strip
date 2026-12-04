@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from 'next'
-import { Barlow_Condensed, Saira_Condensed, Syne_Mono } from 'next/font/google'
+import { Barlow_Condensed, Saira_Condensed, Syne_Mono, Bruno_Ace } from 'next/font/google'
 import React from 'react'
 
 import './globals.css'
 import { SITE_URL, safeJsonLd } from '@/lib/site-config'
 
-const sairaCondensed = Saira_Condensed({
+const brunoAce = Bruno_Ace({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
-  variable: '--font-saira-condensed',
+  weight: '400',
+  variable: '--font-bruno-ace',
   display: 'swap',
 })
 
@@ -113,7 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${sairaCondensed.variable} ${barlowCondensed.variable} ${syneMono.variable} dark`}
+      className={`${brunoAce.variable} ${barlowCondensed.variable} ${syneMono.variable} dark`}
     >
       <body className="bg-void text-ice antialiased">
         <script

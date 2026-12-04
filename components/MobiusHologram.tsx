@@ -4,7 +4,9 @@ import dynamic from 'next/dynamic'
 import React, { useEffect, useState } from 'react'
 import {
   ArrowUpIcon,
+  CheckIcon,
   ChevronDownIcon,
+  ChevronRightIcon,
   ChevronUpIcon,
   PauseIcon,
   PlayIcon,
@@ -16,6 +18,7 @@ import {
   XIcon,
 } from 'lucide-react'
 
+import { MobiusPreloader } from './MobiusPreloader'
 import type { CutMode, ViewName } from './MobiusScene'
 
 const MobiusScene = dynamic(() => import('./MobiusScene').then((m) => m.MobiusScene), {
@@ -35,15 +38,16 @@ export default function MobiusHologram(props: Props) {
   const [cutStage, setCutStage] = useState<0 | 1 | 2 | 3>(merged.cutMobius ? 3 : 0)
   const [direction, setDirection] = useState<'forward' | 'reverse'>(merged.flowDirection as 'forward' | 'reverse')
 
-  // Minimalist progressive-disclosure controls menu (closed by default per Hick's Law)
+  // Minimalist progressive-disclosure Three.js customize menu (closed by default per Hick's Law)
+  const [sceneReady, setSceneReady] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [openFolders, setOpenFolders] = useState({ layers: true, geometry: true, fx: true })
   const [flowSpeed, setFlowSpeed] = useState(merged.flowSpeed)
   const [bloom, setBloom] = useState(merged.bloom)
   const [particleCount, setParticleCount] = useState(merged.particleCount)
   const [boxCount, setBoxCount] = useState(merged.boxCount)
   const [stripWidth, setStripWidth] = useState(merged.stripWidth)
   const [boxDepth, setBoxDepth] = useState(merged.boxDepth)
-  const [hoverSplit, setHoverSplit] = useState(merged.hoverSplit)
   const [explodePreview, setExplodePreview] = useState(merged.explodePreview)
   const [showGlass, setShowGlass] = useState(merged.showGlass)
   const [showLattice, setShowLattice] = useState(merged.showLattice)
@@ -59,7 +63,6 @@ export default function MobiusHologram(props: Props) {
   useEffect(() => setBoxCount(merged.boxCount), [merged.boxCount])
   useEffect(() => setStripWidth(merged.stripWidth), [merged.stripWidth])
   useEffect(() => setBoxDepth(merged.boxDepth), [merged.boxDepth])
-  useEffect(() => setHoverSplit(merged.hoverSplit), [merged.hoverSplit])
   useEffect(() => setExplodePreview(merged.explodePreview), [merged.explodePreview])
   useEffect(() => setShowGlass(merged.showGlass), [merged.showGlass])
   useEffect(() => setShowLattice(merged.showLattice), [merged.showLattice])
@@ -68,6 +71,11 @@ export default function MobiusHologram(props: Props) {
   useEffect(() => setShowProjection(merged.showProjection), [merged.showProjection])
   useEffect(() => setCutMode(merged.cutMobius ? 'cut' : 'idle'), [merged.cutMobius])
 
+  useEffect(() => {
+    const fallback = window.setTimeout(() => setSceneReady(true), 1400)
+    return () => window.clearTimeout(fallback)
+  }, [])
+
   const resetStrip = () => {
     setFlowSpeed(args.flowSpeed)
     setBloom(args.bloom)
@@ -75,7 +83,6 @@ export default function MobiusHologram(props: Props) {
     setBoxCount(args.boxCount)
     setStripWidth(args.stripWidth)
     setBoxDepth(args.boxDepth)
-    setHoverSplit(args.hoverSplit)
     setExplodePreview(args.explodePreview)
     setShowGlass(args.showGlass)
     setShowLattice(args.showLattice)
@@ -133,8 +140,10 @@ export default function MobiusHologram(props: Props) {
             ? '03 / 03 · 4π loop · 2 twists · 2 sides'
             : !rotating
               ? 'Paused · Drag to orbit'
-              : view === 'detail'
-                ? 'Detail · 180° half-twist'
+              : view === 'perspective'
+                ? '3D · Three.js perspective view'
+                : view === 'detail'
+                  ? 'Detail · 180° half-twist'
                 : view === 'top'
                   ? 'Top · 4π boundary edge'
                   : view === 'tour'
@@ -143,6 +152,7 @@ export default function MobiusHologram(props: Props) {
 
   return (
     <main className="relative h-[100dvh] w-full overflow-hidden bg-void font-hud text-ice select-none">
+      <MobiusPreloader ready={sceneReady} />
       <MobiusScene
         autoRotate={rotating}
         flowSpeed={flowSpeed}
@@ -152,7 +162,7 @@ export default function MobiusHologram(props: Props) {
         boxCount={boxCount}
         stripWidth={stripWidth}
         boxDepth={boxDepth}
-        hoverSplit={hoverSplit}
+        hoverSplit={merged.hoverSplit}
         explodePreview={explodePreview}
         showGlass={showGlass}
         showLattice={showLattice}
@@ -163,6 +173,7 @@ export default function MobiusHologram(props: Props) {
         view={view}
         viewNonce={viewNonce}
         introNonce={introNonce}
+        onReady={() => setSceneReady(true)}
         onCutProgress={handleCutProgress}
         onCutComplete={() => setCutMode('cut')}
       />
@@ -289,75 +300,65 @@ export default function MobiusHologram(props: Props) {
             />
           )}
 
-          {/* Progressive-disclosure controls popover / bottom sheet on mobile & tablet */}
+          {/* Three.js customize inspector menu (top-right on desktop, bottom sheet on mobile/tablet) */}
           {menuOpen && (
             <aside
               id="mobius-options-panel"
               aria-label="More strip controls"
-              className="fixed inset-x-3 bottom-[max(8.5rem,calc(env(safe-area-inset-bottom)+8rem))] z-30 flex max-h-[50dvh] flex-col gap-3.5 overflow-y-auto overscroll-contain rounded-xl border border-white/20 bg-gradient-to-b from-holo/[0.14] via-panel/95 to-black/90 p-4 shadow-[inset_0_1px_0_rgba(215,248,255,0.24),0_24px_48px_rgba(0,0,0,0.85)] backdrop-blur-2xl sm:inset-x-auto sm:bottom-36 sm:right-6 sm:w-80 sm:max-h-[58dvh] lg:bottom-24 lg:right-8 lg:w-72"
+              className="fixed inset-x-3 bottom-[max(8.5rem,calc(env(safe-area-inset-bottom)+8rem))] z-30 flex max-h-[52dvh] flex-col overflow-y-auto overscroll-contain rounded-md border border-glacier/25 bg-panel/95 shadow-[inset_0_1px_0_rgba(215,248,255,0.2),0_24px_48px_rgba(0,0,0,0.88)] backdrop-blur-2xl sm:inset-x-auto sm:bottom-36 sm:right-6 sm:w-80 sm:max-h-[58dvh] lg:top-20 lg:bottom-auto lg:right-8 lg:w-80 lg:max-h-[calc(100dvh-10rem)]"
             >
-              <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-                <span className="hud-caption font-semibold text-ice">Options</span>
-                <div className="flex items-center gap-1.5">
+              <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-3 py-2">
+                <div className="flex items-center gap-2">
+                  <SlidersHorizontalIcon className="h-3.5 w-3.5 text-glacier" />
+                  <span className="hud-caption font-semibold text-glacier-frost">Customize</span>
+                </div>
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setDirection((d) => (d === 'forward' ? 'reverse' : 'forward'))}
-                    className="flex min-h-8 items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.04] px-2.5 py-1 text-holo-soft transition-colors hover:text-ice"
+                    className="flex min-h-7 items-center gap-1 rounded-md border border-white/15 bg-black/40 px-2 py-0.5 text-holo-soft transition-colors hover:border-glacier/40 hover:text-ice"
                     title="Reverse particle flow"
                   >
-                    <RefreshCwIcon className="h-3.5 w-3.5" />
+                    <RefreshCwIcon className="h-3 w-3" />
                     <span className="hud-value">{direction === 'forward' ? '↻' : '↺'}</span>
                   </button>
                   <button
                     type="button"
                     onClick={resetStrip}
                     title="Reset parameters"
-                    className="flex min-h-8 min-w-8 items-center justify-center rounded-md border border-white/15 bg-white/[0.04] p-1.5 text-holo-soft transition-colors hover:text-ice"
+                    className="flex min-h-7 min-w-7 items-center justify-center rounded-md border border-white/15 bg-black/40 p-1 text-holo-soft transition-colors hover:border-glacier/40 hover:text-ice"
                   >
-                    <RotateCcwIcon className="h-3.5 w-3.5" />
+                    <RotateCcwIcon className="h-3 w-3" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setMenuOpen(false)}
                     aria-label="Close panel"
                     title="Close menu"
-                    className="flex min-h-8 min-w-8 items-center justify-center rounded-md border border-white/15 bg-white/[0.04] p-1.5 text-holo-soft transition-colors hover:text-ice lg:hidden"
+                    className="flex min-h-7 min-w-7 items-center justify-center rounded-md border border-white/15 bg-black/40 p-1 text-holo-soft transition-colors hover:border-glacier/40 hover:text-ice"
                   >
-                    <XIcon className="h-3.5 w-3.5" />
+                    <XIcon className="h-3 w-3" />
                   </button>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-2">
-                <span className="hud-eyebrow text-holo-soft">Layers</span>
-                <div className="grid grid-cols-2 gap-2">
-                  <LayerToggle label="Glass" active={showGlass} onClick={() => setShowGlass((v) => !v)} />
-                  <LayerToggle label="Rulings" active={showLattice} onClick={() => setShowLattice((v) => !v)} />
-                  <LayerToggle label="Boundary" active={showEdge} onClick={() => setShowEdge((v) => !v)} />
-                  <LayerToggle label="Particles" active={showParticles} onClick={() => setShowParticles((v) => !v)} />
-                  <LayerToggle label="Projection" active={showProjection} fullWidth onClick={() => setShowProjection((v) => !v)} />
-                </div>
-              </div>
+              <GuiFolder
+                title="Layers"
+                open={openFolders.layers}
+                onToggle={() => setOpenFolders((f) => ({ ...f, layers: !f.layers }))}
+              >
+                <LayerToggle label="Glass" active={showGlass} onClick={() => setShowGlass((v) => !v)} />
+                <LayerToggle label="Rulings" active={showLattice} onClick={() => setShowLattice((v) => !v)} />
+                <LayerToggle label="Boundary" active={showEdge} onClick={() => setShowEdge((v) => !v)} />
+                <LayerToggle label="Particles" active={showParticles} onClick={() => setShowParticles((v) => !v)} />
+                <LayerToggle label="Projection" active={showProjection} onClick={() => setShowProjection((v) => !v)} />
+              </GuiFolder>
 
-              <div className="flex flex-col gap-2.5 border-t border-white/10 pt-2.5">
-                <SliderRow
-                  label="Hover Wave"
-                  valueText={`${hoverSplit.toFixed(2)}×`}
-                  min={0.2}
-                  max={2}
-                  step={0.05}
-                  value={hoverSplit}
-                  onChange={setHoverSplit}
-                />
-                <SliderRow
-                  label="Split View"
-                  valueText={`${Math.round(explodePreview * 100)}%`}
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={explodePreview}
-                  onChange={setExplodePreview}
-                />
+              <GuiFolder
+                title="Geometry"
+                open={openFolders.geometry}
+                onToggle={() => setOpenFolders((f) => ({ ...f, geometry: !f.geometry }))}
+              >
                 <SliderRow
                   label="Strip Width"
                   valueText={stripWidth.toFixed(2)}
@@ -377,6 +378,22 @@ export default function MobiusHologram(props: Props) {
                   onChange={setBoxCount}
                 />
                 <SliderRow
+                  label="Split View"
+                  valueText={`${Math.round(explodePreview * 100)}%`}
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={explodePreview}
+                  onChange={setExplodePreview}
+                />
+              </GuiFolder>
+
+              <GuiFolder
+                title="Motion & Bloom"
+                open={openFolders.fx}
+                onToggle={() => setOpenFolders((f) => ({ ...f, fx: !f.fx }))}
+              >
+                <SliderRow
                   label="Flow Speed"
                   valueText={`${flowSpeed.toFixed(1)}×`}
                   min={0}
@@ -394,7 +411,7 @@ export default function MobiusHologram(props: Props) {
                   value={bloom}
                   onChange={setBloom}
                 />
-              </div>
+              </GuiFolder>
             </aside>
           )}
 
@@ -486,7 +503,7 @@ export default function MobiusHologram(props: Props) {
               </div>
 
               <div
-                className="grid grid-cols-4 gap-1 border-t border-white/10 pt-1.5 lg:flex lg:items-center lg:gap-1.5 lg:border-l lg:border-t-0 lg:pl-2 lg:pt-0"
+                className="grid grid-cols-5 gap-1 border-t border-white/10 pt-1.5 lg:flex lg:items-center lg:gap-1.5 lg:border-l lg:border-t-0 lg:pl-2 lg:pt-0"
                 role="group"
                 aria-label="Change view"
               >
@@ -495,7 +512,8 @@ export default function MobiusHologram(props: Props) {
                     key={v.id}
                     type="button"
                     onClick={() => goTo(v.id)}
-                    className={`min-h-9 rounded-lg px-2 py-1.5 text-center transition-colors sm:px-2.5 ${
+                    title={v.id === 'perspective' ? 'View 3D model in Three.js perspective' : `${v.label} view`}
+                    className={`min-h-9 rounded-md px-1.5 py-1.5 text-center transition-colors sm:px-2.5 ${
                       view === v.id
                         ? 'bg-holo/25 text-ice shadow-[inset_0_1px_0_rgba(210,248,255,0.25)]'
                         : 'text-holo-soft hover:bg-white/[0.06] hover:text-ice'
@@ -561,6 +579,7 @@ export const argTypes = {
 
 const VIEWS: { id: ViewName; label: string }[] = [
   { id: 'hero', label: 'Hero' },
+  { id: 'perspective', label: '3D' },
   { id: 'detail', label: 'Detail' },
   { id: 'top', label: 'Top' },
   { id: 'tour', label: 'Tour' },
@@ -586,28 +605,68 @@ function BracketDateRow({ parts }: { parts: [string, string, string] }) {
   )
 }
 
+function GuiFolder({
+  title,
+  open,
+  onToggle,
+  children,
+}: {
+  title: string
+  open: boolean
+  onToggle: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <div className="flex flex-col border-b border-white/10 last:border-b-0">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex items-center justify-between bg-white/[0.03] px-3 py-2 text-left transition-colors hover:bg-white/[0.06]"
+      >
+        <div className="flex items-center gap-2">
+          {open ? (
+            <ChevronDownIcon className="h-3.5 w-3.5 text-glacier" />
+          ) : (
+            <ChevronRightIcon className="h-3.5 w-3.5 text-holo-dim" />
+          )}
+          <span className="hud-eyebrow text-ice">{title}</span>
+        </div>
+      </button>
+      {open && (
+        <div className="flex flex-col gap-2 border-l-2 border-glacier/35 bg-black/25 px-3 py-2">
+          {children}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function LayerToggle({
   label,
   active,
-  fullWidth,
   onClick,
 }: {
   label: string
   active: boolean
-  fullWidth?: boolean
   onClick: () => void
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`min-h-9 touch-manipulation rounded-lg border px-2 py-1.5 transition-colors ${fullWidth ? 'col-span-2' : ''} ${
-        active
-          ? 'border-holo/50 bg-holo/20 text-ice shadow-[inset_0_1px_0_rgba(200,245,255,0.22)]'
-          : 'border-white/10 bg-white/[0.03] text-holo-dim hover:text-holo-soft'
-      }`}
+      aria-pressed={active}
+      className="flex min-h-8 touch-manipulation items-center justify-between rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-1 transition-colors hover:border-glacier/35 hover:bg-white/[0.05]"
     >
-      <span className="hud-caption font-semibold">{label}</span>
+      <span className={`hud-caption ${active ? 'text-ice' : 'text-holo-dim'}`}>{label}</span>
+      <span
+        className={`flex h-4 w-4 items-center justify-center rounded-md border transition-colors ${
+          active ? 'border-glacier bg-glacier/25 text-glacier-frost' : 'border-white/20 bg-black/40 text-transparent'
+        }`}
+        aria-hidden="true"
+      >
+        <CheckIcon className="h-3 w-3" />
+      </span>
     </button>
   )
 }
@@ -629,12 +688,10 @@ function SliderRow({
   value: number
   onChange: (v: number) => void
 }) {
+  const pct = Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100))
   return (
-    <label className="flex flex-col gap-1 py-0.5 touch-manipulation">
-      <div className="flex items-center justify-between">
-        <span className="hud-caption text-holo-soft">{label}</span>
-        <span className="hud-value text-holo">{valueText}</span>
-      </div>
+    <label className="grid grid-cols-[minmax(0,5.25rem)_1fr_auto] items-center gap-2 py-0.5 touch-manipulation">
+      <span className="hud-caption truncate text-holo-soft">{label}</span>
       <input
         type="range"
         min={min}
@@ -642,8 +699,14 @@ function SliderRow({
         step={step}
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value))}
-        className="h-2 w-full cursor-pointer appearance-none rounded-md bg-holo/20 accent-holo sm:h-1.5"
+        style={{
+          background: `linear-gradient(90deg, rgba(124,230,255,0.68) ${pct}%, rgba(255,255,255,0.12) ${pct}%)`,
+        }}
+        className="h-1.5 w-full cursor-pointer appearance-none rounded-md accent-glacier"
       />
+      <span className="min-w-[3rem] rounded-md border border-white/15 bg-black/45 px-1.5 py-0.5 text-right hud-value tabular-nums text-glacier-frost">
+        {valueText}
+      </span>
     </label>
   )
 }

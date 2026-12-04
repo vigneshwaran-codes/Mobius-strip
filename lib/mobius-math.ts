@@ -194,3 +194,16 @@ export function computeResponsiveCameraScale(aspect: number, cutMorph: number): 
   const cutScale = 1 + Math.min(1, Math.max(0, cutMorph)) * 0.24
   return aspectScale * cutScale
 }
+
+/**
+ * Computes a zero-allocation double-beat motion-graphic flicker envelope every 3.0s.
+ * Returns 0 outside the [0, 0.44s) burst window or when inactive.
+ */
+export function computeHologramFlicker(motionTime: number, active: boolean): number {
+  if (!active || motionTime < 0) return 0
+  const cycle = motionTime % 3.0
+  if (cycle >= 0.44) return 0
+  const b1 = Math.exp(-Math.pow((cycle - 0.07) / 0.045, 2))
+  const b2 = Math.exp(-Math.pow((cycle - 0.23) / 0.07, 2)) * 0.85
+  return Math.min(1, b1 + b2)
+}

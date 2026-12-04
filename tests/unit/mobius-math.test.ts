@@ -8,6 +8,7 @@ import {
   buildCenterlineSamples,
   closestCenterU,
   computeCutProgress,
+  computeHologramFlicker,
   computeResponsiveCameraScale,
   cutLoopPoint,
   mobius,
@@ -126,5 +127,14 @@ describe('knife centerline projection and cut progress', () => {
     expect(computeResponsiveCameraScale(16 / 9, 1)).toBeCloseTo(1.24, 5)
     expect(computeResponsiveCameraScale(0.5, 0)).toBeGreaterThan(1.4)
     expect(computeResponsiveCameraScale(0.2, 0)).toBeLessThanOrEqual(1.54)
+  })
+
+  it('produces a 3-second double-beat hologram flicker envelope when active', () => {
+    expect(computeHologramFlicker(3.07, false)).toBe(0)
+    expect(computeHologramFlicker(-0.1, true)).toBe(0)
+    expect(computeHologramFlicker(0.07, true)).toBeGreaterThan(0.95)
+    expect(computeHologramFlicker(3.23, true)).toBeGreaterThan(0.75)
+    expect(computeHologramFlicker(1.5, true)).toBe(0)
+    expect(computeHologramFlicker(5.99, true)).toBe(0)
   })
 })

@@ -16,6 +16,7 @@ export function createBoxHoverGlsl(rCutLoop: number): string {
     uniform float uManualSplit;
     uniform float uLoadPhase;
     uniform float uTime;
+    uniform float uFlicker;
     uniform float uIntro;
     uniform float uCut;
     uniform float uCutRaw;
@@ -186,6 +187,15 @@ export function createBoxHoverGlsl(rCutLoop: number): string {
         hoverGlow = max(hoverGlow, cellReveal * 0.85);
       }
 
+      // 6. Periodic 3-second GPU motion-graphic double-beat holographic flicker
+      float flickerWave = 0.0;
+      if (uFlicker > 0.005) {
+        flickerWave = uFlicker * (0.48 + 0.52 * sin(aBoxU * 25.1327 - uTime * 28.0 + aBoxSeed * 6.28318));
+        if (uIsRim < 0.5) {
+          offset += curBoxNorm * (0.042 * flickerWave * uMotionScale);
+        }
+      }
+
       float cr = cos(rollAngle);
       float sr = sin(rollAngle);
       vec3 r1 = rel * cr + cross(curTanU, rel) * sr + curTanU * dot(curTanU, rel) * (1.0 - cr);
@@ -199,8 +209,8 @@ export function createBoxHoverGlsl(rCutLoop: number): string {
       outPos = curPieceCenter + r2 + offset;
 
       float prox = smoothstep(1.65, 0.0, dHover) * uHoverStrength;
-      outHover = clamp(hoverGlow * 1.15 + prox * 0.55 + cutSeamGlow, 0.0, 1.0);
-      outLoad = clamp(computeLoadGlow() + prox * 0.55 + hoverGlow * 0.45 + cutSeamGlow * 0.75, 0.0, 1.0);
+      outHover = clamp(hoverGlow * 1.15 + prox * 0.55 + cutSeamGlow + flickerWave * 0.42, 0.0, 1.0);
+      outLoad = clamp(computeLoadGlow() + prox * 0.55 + hoverGlow * 0.45 + cutSeamGlow * 0.75 + flickerWave * 0.88, 0.0, 1.0);
     }
   `
 }
